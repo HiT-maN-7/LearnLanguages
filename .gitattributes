@@ -1,0 +1,14 @@
+# Normalize line endings: LF in the repo, native on checkout.
+* text=auto eol=lf
+
+# Batch/PowerShell scripts keep CRLF on Windows.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary assets: never touch.
+*.mp3 binary
+*.png binary
+*.jpg binary
+*.woff binary
+*.woff2 binary

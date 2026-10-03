@@ -1,0 +1,21 @@
+# Repo-wide ignores. Each project keeps its own .gitignore too (see nihongo/.gitignore).
+
+# Secrets: never commit these
+.env
+.env.*
+!.env.example
+
+# Dependencies, builds, caches
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.pyc
+*.tsbuildinfo
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+*.swp
