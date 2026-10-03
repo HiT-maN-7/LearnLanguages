@@ -1,4 +1,4 @@
-import { Database, Download, ExternalLink, KeyRound, LogOut, Play, Trash2, Upload, UserRound } from 'lucide-react'
+import { Check, Database, Download, KeyRound, Loader, LogOut, Play, Power, Trash2, Upload, UserRound } from 'lucide-react'
 import { signOut } from '../lib/session'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Glyph, SectionHead, Segmented, Sensei } from '../components/ui'
@@ -7,14 +7,15 @@ import { RECORDED_VOICES, type RecordedVoice } from '../lib/audioKeys'
 import { ROAST_LABELS, say, type RoastLevel } from '../lib/sensei'
 import { updateSettings, useSettings, type KanaFont, type VoiceEngine } from '../lib/settings'
 import { ENGINES, engineSpeakers, japaneseVoices, onVoicesChanged, speak, type EngineId, type EngineSpeaker } from '../lib/speech'
-import type { BackupDTO, UserDTO } from '../lib/types'
+import type { BackupDTO, EngineStatus, UserDTO } from '../lib/types'
+import { speakerLabel, styleLabel } from '../lib/engineNames'
 
 const SAMPLE = 'こんにちは。にほんごを べんきょう しましょう。'
 
 const ENGINE_OPTIONS: { value: VoiceEngine; label: string; desc: string }[] = [
   { value: 'recorded', label: 'Natural (recorded)', desc: 'Neural voices pre-recorded into the project. Natural, instant, works offline.' },
-  { value: 'aivis', label: 'AivisSpeech', desc: 'Free local engine with very natural, expressive voices. Needs the app running.' },
-  { value: 'voicevox', label: 'VOICEVOX', desc: 'Free local engine with dozens of character voices. Needs the app running.' },
+  { value: 'aivis', label: 'AivisSpeech', desc: 'Free local engine with very natural, expressive voices. Runs on your PC; start it below.' },
+  { value: 'voicevox', label: 'VOICEVOX', desc: 'Free local engine with dozens of anime-style character voices. Runs on your PC; start it below.' },
   { value: 'browser', label: 'Browser', desc: 'Your browser\'s built-in voice. The robotic fallback.' },
 ]
 
@@ -33,22 +34,14 @@ function EngineVoices({ engine }: { engine: EngineId }) {
   const e = ENGINES[engine]
   const value = engine === 'aivis' ? s.aivisSpeaker : s.speaker
 
-  if (speakers === 'error') {
-    return (
-      <p className="note warn">
-        Can't reach {e.name} on port {e.port}. Install it from{' '}
-        <a href={e.url} target="_blank" rel="noreferrer">{e.url.replace('https://', '')} <ExternalLink size={12} /></a>{' '}
-        and keep it running. Until then the natural recorded voices are used.
-      </p>
-    )
-  }
+  if (speakers === 'error') return <p className="note warn">{e.name} stopped answering. Start it again above; until then the recorded voices are used.</p>
   if (!speakers) return <p className="muted small">Connecting to {e.name}…</p>
   return (
     <label className="field">
-      <span>Speaker</span>
+      <span>Speaker · style</span>
       <select value={value} onChange={ev => updateSettings(engine === 'aivis' ? { aivisSpeaker: Number(ev.target.value) } : { speaker: Number(ev.target.value) })}>
         {engine === 'aivis' && <option value={-1}>Default</option>}
-        {speakers.flatMap(sp => sp.styles.map(st => <option key={st.id} value={st.id}>{sp.name} · {st.name}</option>))}
+        {speakers.flatMap(sp => sp.styles.map(st => <option key={st.id} value={st.id}>{speakerLabel(sp.name)} · {styleLabel(st.name)}</option>))}
       </select>
     </label>
   )
@@ -111,8 +104,31 @@ function AccountSection({ user }: { user: UserDTO }) {
   )
 }
 
+type Engines = { aivis: EngineStatus; voicevox: EngineStatus }
+
+/** Status line + Start button for a local engine. Engines started here stop when the app server stops. */
+function engineState(st?: EngineStatus): { label: string; tone: 'ok' | 'idle' | 'off' } {
+  if (!st) return { label: 'Checking…', tone: 'idle' }
+  if (st.running) return { label: 'Running', tone: 'ok' }
+  if (st.starting) return { label: 'Starting…', tone: 'idle' }
+  if (st.installed) return { label: 'Installed · not running', tone: 'idle' }
+  return { label: 'Not installed', tone: 'off' }
+}
+
 export function Settings({ user }: { user: UserDTO }) {
   const s = useSettings()
+  const [engines, setEngines] = useState<Engines | null>(null)
+  const refreshEngines = () => api.engines().then(setEngines, () => {})
+  useEffect(() => {
+    refreshEngines()
+    // Poll while anything is starting up (first start downloads a voice model and can take a minute).
+    const t = window.setInterval(refreshEngines, 3000)
+    return () => window.clearInterval(t)
+  }, [])
+  const startEngine = async (id: EngineId) => {
+    await api.startEngine(id).catch(() => {})
+    refreshEngines()
+  }
   const [legacy, setLegacy] = useState<{ cards: number; reviews: number } | null>(null)
   const [voices, setVoices] = useState(japaneseVoices)
   const [db, setDb] = useState<{ ok: boolean; text: string } | null>(null)
@@ -194,12 +210,28 @@ export function Settings({ user }: { user: UserDTO }) {
       <section className="card pad">
         <SectionHead title="Voice" sub={engine.desc} />
         <div className="choice-grid four">
-          {ENGINE_OPTIONS.map(o => (
-            <button key={o.value} className={`choice ${s.engine === o.value ? 'on' : ''}`} onClick={() => updateSettings({ engine: o.value })} aria-pressed={s.engine === o.value}>
-              <strong>{o.label}</strong>
-            </button>
-          ))}
+          {ENGINE_OPTIONS.map(o => {
+            const isEngine = o.value === 'aivis' || o.value === 'voicevox'
+            const st = isEngine ? engines?.[o.value as EngineId] : undefined
+            const state = isEngine ? engineState(st) : null
+            const usable = !isEngine || !!st?.running
+            return (
+              <div key={o.value} className={`choice engine-choice ${s.engine === o.value ? 'on' : ''} ${usable ? '' : 'unavailable'}`}>
+                <button className="choice-main" onClick={() => usable && updateSettings({ engine: o.value })} aria-pressed={s.engine === o.value} disabled={!usable} title={usable ? undefined : 'Start it first'}>
+                  <strong>{o.label}</strong>
+                  {state && <span className={`engine-state ${state.tone}`}>{state.tone === 'ok' ? <Check size={12} /> : st?.starting ? <Loader size={12} className="spin" /> : null}{state.label}</span>}
+                </button>
+                {isEngine && st?.installed && !st.running && !st.starting && (
+                  <button className="btn secondary sm" onClick={() => startEngine(o.value as EngineId)}><Power size={14} /> Start</button>
+                )}
+                {isEngine && st && !st.installed && <code className="engine-hint">npm run engines:install</code>}
+              </div>
+            )
+          })}
         </div>
+        {(engines?.aivis.starting || engines?.voicevox.starting) && (
+          <p className="muted small">Starting up. The first start of AivisSpeech downloads a voice model, so give it a minute.</p>
+        )}
 
         {s.engine === 'recorded' && (
           <div className="voice-pick">
@@ -220,7 +252,10 @@ export function Settings({ user }: { user: UserDTO }) {
             </div>
           </div>
         )}
-        {(s.engine === 'aivis' || s.engine === 'voicevox') && <EngineVoices engine={s.engine} />}
+        {(s.engine === 'aivis' || s.engine === 'voicevox') && engines?.[s.engine].running && <EngineVoices engine={s.engine} />}
+        {(s.engine === 'aivis' || s.engine === 'voicevox') && engines && !engines[s.engine].running && (
+          <p className="note warn">{ENGINES[s.engine].name} isn't running, so the natural recorded voices are used. Press Start above.</p>
+        )}
         {s.engine === 'browser' && (
           voices.length ? (
             <label className="field">

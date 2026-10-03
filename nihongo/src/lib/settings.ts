@@ -29,6 +29,8 @@ export interface Settings {
   beginnerBest: number
   /** Last-picked deck tab on Home. */
   homeDeck: 'hiragana' | 'katakana'
+  /** New-account welcome card on Home has been closed. */
+  welcomeDismissed: boolean
 }
 
 const KEY = 'nihongo.settings'
@@ -47,6 +49,7 @@ export const DEFAULTS: Settings = {
   beginnerPassedAt: null,
   beginnerBest: 0,
   homeDeck: 'hiragana',
+  welcomeDismissed: false,
 }
 
 /** Settings are cached per account on this device; before login only the theme matters. */

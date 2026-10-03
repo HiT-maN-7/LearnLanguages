@@ -1,9 +1,10 @@
-import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, FastForward } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { TracePad } from '../components/TracePad'
-import { Glyph, Segmented, Sensei, SpeakButton } from '../components/ui'
+import { Furigana, Glyph, Jp, Segmented, Sensei, SpeakButton } from '../components/ui'
 import { GROUP_LABELS, kanaByChar, rowOf, type Kana } from '../data/kana'
 import { toRomaji } from '../lib/romaji'
+import { api, useData } from '../lib/api'
 import { say } from '../lib/sensei'
 import { useSettings, type KanaFont } from '../lib/settings'
 import { preload, speak } from '../lib/speech'
@@ -44,12 +45,12 @@ function KanaVsKatakana() {
         <div>
           <strong lang="ja">ひらがな Hiragana</strong>
           <p className="muted small">Rounded and curvy. Writes native Japanese words and all the grammar bits.</p>
-          <p className="explainer-example" lang="ja">ねこ · たべます</p>
+          <p className="explainer-example"><Jp romaji="neko" meaning="cat">ねこ</Jp> · <Jp romaji="tabemasu" meaning="(I) eat">たべます</Jp></p>
         </div>
         <div>
           <strong lang="ja">カタカナ Katakana</strong>
           <p className="muted small">Angular and straight. Writes foreign loanwords, names, brands, sound effects, and EMPHASIS.</p>
-          <p className="explainer-example" lang="ja">コーヒー · テレビ</p>
+          <p className="explainer-example"><Jp romaji="kōhī" meaning="coffee">コーヒー</Jp> · <Jp romaji="terebi" meaning="TV (television)">テレビ</Jp></p>
         </div>
       </div>
       <p className="small">
@@ -84,6 +85,9 @@ export function Lesson({ rowId, nav }: { rowId: string; nav: Nav }) {
   const last = i === row.kana.length - 1
   const isWord = k.kind === 'word'
   const doneLine = useMemo(() => say('lessonDone', settings.roast), [settings.roast])
+  const { data: cards } = useData(() => api.cards(row.deck), [row.deck])
+  const alreadyLearned = !!cards && row.kana.every(x => cards.some(c => c.id === x.id))
+  const quiz = () => nav({ name: 'review', ids: row.kana.map(x => x.id), rowId: row.id })
 
   // Decode the whole lesson's audio up front so every play is instant.
   useEffect(() => {
@@ -98,7 +102,7 @@ export function Lesson({ rowId, nav }: { rowId: string; nav: Nav }) {
     setSaving(true)
     try {
       await addCards(row.kana.map(x => x.id), row.deck)
-      nav({ name: 'review', ids: row.kana.map(x => x.id) })
+      quiz()
     } finally {
       setSaving(false)
     }
@@ -123,6 +127,11 @@ export function Lesson({ rowId, nav }: { rowId: string; nav: Nav }) {
           <span className="eyebrow">{row.deck === 'hiragana' ? 'Hiragana' : 'Katakana'} · {GROUP_LABELS[row.group]}</span>
           <h1>{row.title}</h1>
         </div>
+        {alreadyLearned && (
+          <button className="btn secondary sm skip-quiz" onClick={quiz} title="You've done this lesson before: jump straight to its quiz">
+            <FastForward size={15} /> Skip to quiz
+          </button>
+        )}
       </div>
 
       {row.id === 'ka-a' && i === 0 && <KanaVsKatakana />}
@@ -143,12 +152,16 @@ export function Lesson({ rowId, nav }: { rowId: string; nav: Nav }) {
           <div className="glyph-meta">
             <span className="romaji-pill">{k.romaji}</span>
             {k.alt && <span className="muted small">also typed {k.alt.join(', ')}</span>}
-            {isWord && <span className="glyph-meaning">{k.written && <span lang="ja">{k.written} · </span>}{k.meaning}</span>}
+            {isWord && (
+              <span className="glyph-meaning">
+                {k.written && <><Furigana kanji={k.written} reading={k.kana} /> · </>}{k.meaning}
+              </span>
+            )}
           </div>
           <div className="glyph-actions">
             <SpeakButton text={k.kana} size="lg" showSlow label="Play (Space)" />
-            <SpeakButton text={k.kana} size="sm" voice="nanami" label="Nanami (female)" caption="女" />
-            <SpeakButton text={k.kana} size="sm" voice="keita" label="Keita (male)" caption="男" />
+            <SpeakButton text={k.kana} size="sm" voice="nanami" label="Nanami (female voice)" caption="Nanami" />
+            <SpeakButton text={k.kana} size="sm" voice="keita" label="Keita (male voice)" caption="Keita" />
           </div>
           <Segmented label="Typeface" value={font} onChange={setFont} options={FONT_OPTIONS} />
         </div>
@@ -186,6 +199,9 @@ export function Lesson({ rowId, nav }: { rowId: string; nav: Nav }) {
                     ) : k.example.kana}
                   </div>
                   <div className="muted">{k.example.meaning}</div>
+                  {k.example.written && /[\u4e00-\u9faf]/.test(k.example.written) && (
+                    <div className="kanji-note">Written in kanji. The small kana on top is how it's read. Kanji comes in the next level.</div>
+                  )}
                 </div>
                 <SpeakButton text={k.example.kana} showSlow label="Play word" />
               </div>

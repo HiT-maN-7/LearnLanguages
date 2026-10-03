@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import type { BackupDTO, CardDTO, ReviewInput, StatsDTO, UserDTO } from './types'
+import type { BackupDTO, CardDTO, EngineStatus, LessonResultDTO, ReviewInput, StatsDTO, UserDTO } from './types'
 
 // ---------- connection status (drives the "can't reach MySQL" banner) ----------
 
@@ -66,6 +66,10 @@ export const api = {
   logout: () => req('POST', '/auth/logout'),
   changePassword: (current: string, next: string) => req('PUT', '/auth/password', { current, next }),
   updateProfile: (displayName: string) => req<UserDTO>('PUT', '/auth/profile', { displayName }),
+  lessons: () => req<LessonResultDTO[]>('GET', '/lessons'),
+  lessonResult: (rowId: string, score: number) => req<{ best: number; attempts: number }>('POST', '/lessons/result', { rowId, score }),
+  engines: () => req<{ aivis: EngineStatus; voicevox: EngineStatus }>('GET', '/engines'),
+  startEngine: (engine: 'aivis' | 'voicevox') => req('POST', `/engines/${engine}/start`),
   legacy: () => req<{ cards: number; reviews: number }>('GET', '/legacy'),
   claimLegacy: () => req<{ cards: number; reviews: number }>('POST', '/legacy/claim'),
 }

@@ -29,3 +29,9 @@ dist-ssr
 
 # Voice recordings are generated, not committed: `npm run setup` (or `npm run audio`) re-records them.
 public/audio/
+
+# Local voice engines (big binaries, installed by `npm run engines:install`)
+engines/
+
+# Project status doc: kept locally, not in git
+README.md

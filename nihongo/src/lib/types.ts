@@ -59,6 +59,22 @@ export interface BackupDTO {
   settings: Record<string, unknown>
 }
 
+export interface LessonResultDTO {
+  rowId: string
+  /** Best first-try accuracy in the post-lesson quiz, 0..1. */
+  best: number
+  last: number
+  attempts: number
+  updatedAt: string
+}
+
+export interface EngineStatus {
+  installed: boolean
+  running: boolean
+  starting: boolean
+  version?: string
+}
+
 export interface UserDTO {
   id: number
   username: string

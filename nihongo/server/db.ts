@@ -79,6 +79,16 @@ async function migrateAccounts(p: Pool) {
     await p.query(`ALTER TABLE reviews ADD COLUMN user_id INT NOT NULL DEFAULT 0 AFTER id,
       ADD INDEX idx_user_at (user_id, at), ADD INDEX idx_user_card (user_id, card_id)`)
   }
+  // v3: best quiz score per lesson, so lessons can be retried until they're perfect.
+  await p.query(`CREATE TABLE IF NOT EXISTS lesson_results (
+    user_id    INT          NOT NULL,
+    row_id     VARCHAR(32)  NOT NULL,
+    best       DOUBLE       NOT NULL,
+    last       DOUBLE       NOT NULL,
+    attempts   INT          NOT NULL,
+    updated_at DATETIME(3)  NOT NULL,
+    PRIMARY KEY (user_id, row_id)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin`)
   if (!(await hasColumn('settings', 'user_id'))) {
     await p.query('ALTER TABLE settings ADD COLUMN user_id INT NOT NULL DEFAULT 0 FIRST, DROP PRIMARY KEY, ADD PRIMARY KEY (user_id, k)')
   }

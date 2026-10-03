@@ -1,9 +1,9 @@
-import { ArrowRight, GraduationCap, Home as HomeIcon, RotateCcw, Target, Trophy, X } from 'lucide-react'
+import { ArrowRight, Clock, GraduationCap, Home as HomeIcon, RotateCcw, Sparkles, Target, Trophy, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Rating } from 'ts-fsrs'
-import { Glyph, Sensei, SpeakButton, StatTile } from '../components/ui'
-import { ALL_KANA, kanaById, type Kana } from '../data/kana'
-import { api } from '../lib/api'
+import { formatWait, Furigana, Glyph, Sensei, SpeakButton, StatTile } from '../components/ui'
+import { ALL_KANA, kanaById, nextRow, rowOf, type Kana } from '../data/kana'
+import { api, invalidate } from '../lib/api'
 import { checkTyped, isConfusable, makeQuestion, shuffle, type Question } from '../lib/quiz'
 import { say, type Mood } from '../lib/sensei'
 import { updateSettings, useSettings, type KanaFont } from '../lib/settings'
@@ -45,7 +45,7 @@ function examPicks(): string[] {
 const FONTS: KanaFont[] = ['textbook', 'mincho', 'gothic']
 const AUTO_ADVANCE_MS = 1100
 
-export function Review({ ids, practice, exam, nav }: { ids?: string[]; practice?: boolean; exam?: boolean; nav: Nav }) {
+export function Review({ ids, practice, exam, rowId, nav }: { ids?: string[]; practice?: boolean; exam?: boolean; rowId?: string; nav: Nav }) {
   // Exams and practice never touch the review schedule.
   const graded = !practice && !exam
   const settings = useSettings()
@@ -200,16 +200,29 @@ export function Review({ ids, practice, exam, nav }: { ids?: string[]; practice?
     return { right, pct, passed, line: say(kind, settings.roast), mood, missed: results.filter(r => !r.correct).map(r => r.kana) }
   }, [phase, results, settings.roast, exam])
 
-  // Record the exam result once, when it finishes.
+  // Record results once, when the session finishes: the exam, or the quiz right after a lesson.
   const recorded = useRef(false)
+  const [lessonBest, setLessonBest] = useState<{ best: number; attempts: number } | null>(null)
+  const [nextUp, setNextUp] = useState<{ at: number; learnedIds: Set<string> } | null>(null)
   useEffect(() => {
-    if (!exam || !summary || recorded.current) return
+    if (!summary || recorded.current) return
     recorded.current = true
-    updateSettings({
-      beginnerBest: Math.max(settings.beginnerBest, summary.pct),
-      ...(summary.passed && !settings.beginnerPassedAt ? { beginnerPassedAt: new Date().toISOString() } : {}),
-    })
-  }, [exam, summary, settings.beginnerBest, settings.beginnerPassedAt])
+    if (exam) {
+      updateSettings({
+        beginnerBest: Math.max(settings.beginnerBest, summary.pct),
+        ...(summary.passed && !settings.beginnerPassedAt ? { beginnerPassedAt: new Date().toISOString() } : {}),
+      })
+    }
+    if (rowId) api.lessonResult(rowId, summary.pct).then(r => { setLessonBest(r); invalidate() }, () => {})
+    // "What happens next": when do these characters come back?
+    if (graded) {
+      api.cards().then(all => {
+        const mine = all.filter(c => queueRef.current.some(it => it.kana.id === c.id))
+        const at = mine.map(c => Date.parse(c.due)).sort((a, b) => a - b)[0]
+        if (at) setNextUp({ at, learnedIds: new Set(all.map(c => c.id)) })
+      }, () => {})
+    }
+  }, [exam, rowId, graded, summary, settings.beginnerBest, settings.beginnerPassedAt])
 
   if (phase === 'loading') return <div className="skeleton-page" />
 
@@ -257,7 +270,7 @@ export function Review({ ids, practice, exam, nav }: { ids?: string[]; practice?
     return (
       <div className="page narrow">
         <div className="page-title">
-          <span className="eyebrow">{exam ? 'Graduation exam' : practice ? 'Practice' : 'Review session'}</span>
+          <span className="eyebrow">{exam ? 'Graduation exam' : rowId ? `Lesson quiz · ${rowOf(rowId)?.title ?? ''}` : practice ? 'Practice' : 'Review session'}</span>
           <h1>
             {exam
               ? summary.passed ? <><Trophy size={30} className="inline-icon" /> Beginner complete.</> : 'Not yet.'
@@ -267,8 +280,22 @@ export function Review({ ids, practice, exam, nav }: { ids?: string[]; practice?
         <Sensei mood={summary.mood} line={summary.line} />
         <div className="tiles tiles-2">
           <StatTile label="Right first try" value={`${summary.right}/${results.length}`} />
-          <StatTile label="Accuracy" value={`${Math.round(summary.pct * 100)}%`} sub={exam ? `Pass mark ${EXAM_PASS * 100}%` : undefined} />
+          <StatTile
+            label={rowId ? 'Lesson score' : 'Accuracy'}
+            value={`${Math.round(summary.pct * 100)}%`}
+            sub={exam ? `Pass mark ${EXAM_PASS * 100}%` : rowId && lessonBest ? `Best ${Math.round(lessonBest.best * 100)}% · attempt ${lessonBest.attempts}` : undefined}
+          />
         </div>
+        {nextUp && (
+          <div className="note next-up">
+            <Clock size={16} />
+            <span>
+              <strong>What happens next:</strong> these come back for review in <strong>{formatWait(nextUp.at - Date.now())}</strong>
+              {' '}(at {new Date(nextUp.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}). Get them right then and the gap grows: tomorrow, then days, then weeks.
+              {' '}Home will show a countdown.
+            </span>
+          </div>
+        )}
         {summary.missed.length > 0 && (
           <section>
             <h2 className="h-sub">{exam ? 'Missed: drill these before retaking' : "Missed: they'll be back soon"}</h2>
@@ -282,10 +309,14 @@ export function Review({ ids, practice, exam, nav }: { ids?: string[]; practice?
             </div>
           </section>
         )}
-        <div className="actions">
-          <button className="btn primary" onClick={() => nav({ name: 'home' })}><HomeIcon size={17} /> Home</button>
-          <button className="btn secondary" onClick={() => nav({ name: 'review', practice: true })}><RotateCcw size={17} /> More practice</button>
-        </div>
+        {rowId ? (
+          <LessonActions rowId={rowId} pct={summary.pct} learnedIds={nextUp?.learnedIds} ids={queueRef.current.filter(i => !i.retry).map(i => i.kana.id)} nav={nav} />
+        ) : (
+          <div className="actions">
+            <button className="btn primary" onClick={() => nav({ name: 'home' })}><HomeIcon size={17} /> Home</button>
+            <button className="btn secondary" onClick={() => nav({ name: 'review', practice: true })}><RotateCcw size={17} /> More practice</button>
+          </div>
+        )}
       </div>
     )
   }
@@ -362,15 +393,15 @@ export function Review({ ids, practice, exam, nav }: { ids?: string[]; practice?
               <p className="mnemonic">{target.mnemonic}</p>
               {target.kind === 'word' && (
                 <div className="example-inline">
-                  <span lang="ja">{target.written ?? target.kana}</span>
+                  <span className="example-inline-word"><Furigana kanji={target.written ?? target.kana} reading={target.kana} /></span>
                   <span className="muted">{target.romaji} · {target.meaning}</span>
                   <SpeakButton text={target.kana} size="sm" showSlow label="Play word" />
                 </div>
               )}
               {target.example && (
                 <div className="example-inline">
-                  <span lang="ja">{target.example.written ?? target.example.kana}</span>
-                  <span className="muted">{target.example.kana} · {target.example.meaning}</span>
+                  <span className="example-inline-word"><Furigana kanji={target.example.written ?? target.example.kana} reading={target.example.kana} /></span>
+                  <span className="muted">{target.example.meaning}</span>
                   <SpeakButton text={target.example.kana} size="sm" label="Play word" />
                 </div>
               )}
@@ -380,6 +411,29 @@ export function Review({ ids, practice, exam, nav }: { ids?: string[]; practice?
         </div>
       )}
       {saveError && <p className="error-text">Couldn't save that answer: {saveError}</p>}
+    </div>
+  )
+}
+
+/** After a lesson's quiz: under 100% → redo it (or just the quiz); 100% → move on. */
+function LessonActions({ rowId, pct, ids, learnedIds, nav }: { rowId: string; pct: number; ids: string[]; learnedIds?: Set<string>; nav: Nav }) {
+  const row = rowOf(rowId)
+  const next = learnedIds ? nextRow(learnedIds) : undefined
+  if (pct < 1) {
+    return (
+      <div className="actions">
+        <button className="btn primary" onClick={() => nav({ name: 'lesson', rowId })}><RotateCcw size={17} /> Redo the lesson</button>
+        <button className="btn secondary" onClick={() => nav({ name: 'review', ids, rowId })}><Target size={17} /> Just the quiz again</button>
+        <button className="btn ghost" onClick={() => nav({ name: 'home' })}><HomeIcon size={17} /> Home</button>
+      </div>
+    )
+  }
+  return (
+    <div className="actions">
+      {next && next.id !== row?.id ? (
+        <button className="btn primary" onClick={() => nav({ name: 'lesson', rowId: next.id })}><Sparkles size={17} /> Next lesson: {next.title}</button>
+      ) : null}
+      <button className={`btn ${next ? 'secondary' : 'primary'}`} onClick={() => nav({ name: 'home' })}><HomeIcon size={17} /> Home</button>
     </div>
   )
 }

@@ -1,4 +1,4 @@
-import { BarChart3, Flame, House, LogOut, Monitor, Moon, Settings2, Sun, Table2, TriangleAlert } from 'lucide-react'
+import { BarChart3, BookOpen, Flame, House, LogOut, Monitor, Moon, Settings2, Sun, Table2, TriangleAlert } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Hanko } from './components/ui'
 import { api, setAuth, useApiError, useAuth, useData } from './lib/api'
@@ -9,6 +9,7 @@ import type { UserDTO } from './lib/types'
 import type { Screen } from './nav'
 import { Auth } from './screens/Auth'
 import { Chart } from './screens/Chart'
+import { Guide } from './screens/Guide'
 import { Home } from './screens/Home'
 import { Lesson } from './screens/Lesson'
 import { Review } from './screens/Review'
@@ -19,6 +20,7 @@ const TABS = [
   { name: 'home', label: 'Home', icon: House },
   { name: 'chart', label: 'Chart', icon: Table2 },
   { name: 'stats', label: 'Stats', icon: BarChart3 },
+  { name: 'guide', label: 'Guide', icon: BookOpen },
   { name: 'settings', label: 'Settings', icon: Settings2 },
 ] as const
 
@@ -98,7 +100,7 @@ function MainApp({ user }: { user: UserDTO }) {
   }
 
   // Lessons and reviews are focus mode: no tab highlighted.
-  const activeTab = ['home', 'chart', 'stats', 'settings'].includes(screen.name) ? screen.name : null
+  const activeTab = ['home', 'chart', 'stats', 'guide', 'settings'].includes(screen.name) ? screen.name : null
   const ThemeIcon = THEME_ICON[settings.theme]
 
   return (
@@ -144,7 +146,8 @@ function MainApp({ user }: { user: UserDTO }) {
       <main className="main" key={navKey}>
         {screen.name === 'home' && <Home nav={nav} user={user} />}
         {screen.name === 'lesson' && <Lesson rowId={screen.rowId} nav={nav} />}
-        {screen.name === 'review' && <Review ids={screen.ids} practice={screen.practice} exam={screen.exam} nav={nav} />}
+        {screen.name === 'review' && <Review ids={screen.ids} practice={screen.practice} exam={screen.exam} rowId={screen.rowId} nav={nav} />}
+        {screen.name === 'guide' && <Guide nav={nav} section={screen.section} />}
         {screen.name === 'chart' && <Chart />}
         {screen.name === 'stats' && <Stats />}
         {screen.name === 'settings' && <Settings user={user} />}

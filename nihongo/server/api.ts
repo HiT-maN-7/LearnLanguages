@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { Pool, RowDataPacket } from 'mysql2/promise'
 import { createEmptyCard, fsrs, type Card, type Grade } from 'ts-fsrs'
-import type { BackupDTO, CardDTO, DayStat, ReviewDTO, ReviewInput, StatsDTO, UserDTO } from '../src/lib/types.ts'
+import type { BackupDTO, CardDTO, DayStat, LessonResultDTO, ReviewDTO, ReviewInput, StatsDTO, UserDTO } from '../src/lib/types.ts'
 import {
   cookieHeader, createSession, hashPassword, sessionToken, touchSession, toUser, userForToken,
   validatePassword, validateUsername, verifyPassword,
@@ -224,6 +224,25 @@ const userRoutes: Record<string, UserHandler> = {
     return stats
   },
 
+  'GET /lessons': async ({ db, uid }) => {
+    const [rows] = await db.query<RowDataPacket[]>('SELECT row_id, best, last, attempts, updated_at FROM lesson_results WHERE user_id = ?', [uid])
+    return rows.map((r): LessonResultDTO => ({ rowId: r.row_id, best: r.best, last: r.last, attempts: r.attempts, updatedAt: iso(r.updated_at)! }))
+  },
+
+  /** Score = share right on the first try in the quiz right after a lesson (0..1). Keeps the best. */
+  'POST /lessons/result': async ({ db, body, uid }) => {
+    const rowId = String(body.rowId ?? '').slice(0, 32)
+    const score = Math.max(0, Math.min(1, Number(body.score)))
+    if (!rowId || Number.isNaN(score)) throw fail(400, 'rowId and score required')
+    await db.query(
+      `INSERT INTO lesson_results (user_id, row_id, best, last, attempts, updated_at) VALUES (?, ?, ?, ?, 1, ?)
+       ON DUPLICATE KEY UPDATE best = GREATEST(best, VALUES(best)), last = VALUES(last), attempts = attempts + 1, updated_at = VALUES(updated_at)`,
+      [uid, rowId, score, score, new Date()],
+    )
+    const [rows] = await db.query<RowDataPacket[]>('SELECT best, attempts FROM lesson_results WHERE user_id = ? AND row_id = ?', [uid, rowId])
+    return { rowId, best: rows[0].best, last: score, attempts: rows[0].attempts }
+  },
+
   'GET /settings': async ({ db, uid }) => {
     const [rows] = await db.query<RowDataPacket[]>('SELECT k, v FROM settings WHERE user_id = ?', [uid])
     return Object.fromEntries(rows.map(r => [r.k, r.v]))
@@ -287,6 +306,7 @@ const userRoutes: Record<string, UserHandler> = {
   'POST /reset': async ({ db, uid }) => {
     await db.query('DELETE FROM reviews WHERE user_id = ?', [uid])
     await db.query('DELETE FROM cards WHERE user_id = ?', [uid])
+    await db.query('DELETE FROM lesson_results WHERE user_id = ?', [uid])
     await db.query("DELETE FROM settings WHERE user_id = ? AND k IN ('beginnerPassedAt', 'beginnerBest')", [uid])
     return { ok: true }
   },
