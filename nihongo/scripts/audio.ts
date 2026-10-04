@@ -2,6 +2,7 @@
 // Run via `npm run audio` (tsx). Uses the project's .venv Python if present.
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { BASIC_ITEMS, sentenceKana, sentenceTts } from '../src/data/basic/index.ts'
 import { ALL_KANA } from '../src/data/kana.ts'
 import { toKatakana } from '../src/lib/romaji.ts'
 import { audioFile, PHRASES } from '../src/lib/audioKeys.ts'
@@ -17,6 +18,15 @@ for (const k of ALL_KANA) {
   // Words are read from their kanji form when they have one, so the pitch accent comes out right.
   else add(k.kana, k.written ?? k.kana)
   if (k.example) add(k.example.kana, k.example.written ?? k.example.kana)
+}
+// Basic level. A key already recorded keeps its clip (the number に is the kana に).
+const addNew = (key: string, text: string) => !items.has(key) && add(key, text)
+// A lone kanji is ambiguous to the voice (人: hito or jin?), so single-kanji words are read from kana.
+const wordText = (kana: string, written?: string) => (written && written.length > 1 ? written : kana)
+for (const i of BASIC_ITEMS) {
+  if (i.type === 'word') addNew(i.kana, i.tts ?? wordText(i.kana, i.written))
+  else if (i.type === 'sentence') addNew(sentenceKana(i), sentenceTts(i))
+  else for (const w of i.words) addNew(w.kana, wordText(w.kana, w.written))
 }
 for (const p of PHRASES) add(p, p)
 

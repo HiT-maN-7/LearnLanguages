@@ -7,7 +7,9 @@ import { loadSettingsFor, updateSettings, useSettings, type Theme } from './lib/
 import { stopSpeech } from './lib/speech'
 import type { UserDTO } from './lib/types'
 import type { Screen } from './nav'
+import { isBasicLesson } from './data/items'
 import { Auth } from './screens/Auth'
+import { BasicLessonScreen } from './screens/BasicLesson'
 import { Chart } from './screens/Chart'
 import { Guide } from './screens/Guide'
 import { Home } from './screens/Home'
@@ -145,8 +147,8 @@ function MainApp({ user }: { user: UserDTO }) {
 
       <main className="main" key={navKey}>
         {screen.name === 'home' && <Home nav={nav} user={user} />}
-        {screen.name === 'lesson' && <Lesson rowId={screen.rowId} nav={nav} />}
-        {screen.name === 'review' && <Review ids={screen.ids} practice={screen.practice} exam={screen.exam} rowId={screen.rowId} nav={nav} />}
+        {screen.name === 'lesson' && (isBasicLesson(screen.rowId) ? <BasicLessonScreen lessonId={screen.rowId} nav={nav} /> : <Lesson rowId={screen.rowId} nav={nav} />)}
+        {screen.name === 'review' && <Review ids={screen.ids} practice={screen.practice} exam={screen.exam} unit={screen.unit} rowId={screen.rowId} nav={nav} />}
         {screen.name === 'guide' && <Guide nav={nav} section={screen.section} />}
         {screen.name === 'chart' && <Chart />}
         {screen.name === 'stats' && <Stats />}

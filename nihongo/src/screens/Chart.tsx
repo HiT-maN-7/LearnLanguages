@@ -17,7 +17,7 @@ const GROUP_SUBS: Record<RowGroup, string> = {
 export function Chart() {
   const settings = useSettings()
   const { data: cards } = useData(() => api.cards())
-  const deck: Deck = settings.homeDeck
+  const deck: Deck = settings.homeDeck === 'katakana' ? 'katakana' : 'hiragana'
   const groups = [...new Set(DECKS[deck].rows.map(r => r.group))]
   const [picked, setGroup] = useState<RowGroup>('basic')
   const group = groups.includes(picked) ? picked : 'basic'

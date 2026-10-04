@@ -27,8 +27,8 @@ export interface Settings {
   /** Beginner graduation exam: when it was passed, and the best score (0..1). */
   beginnerPassedAt: string | null
   beginnerBest: number
-  /** Last-picked deck tab on Home. */
-  homeDeck: 'hiragana' | 'katakana'
+  /** Last-picked lessons tab on Home: a kana script, or the Basic level. */
+  homeDeck: 'hiragana' | 'katakana' | 'basic'
   /** New-account welcome card on Home has been closed. */
   welcomeDismissed: boolean
 }

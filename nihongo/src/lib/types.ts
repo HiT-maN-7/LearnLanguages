@@ -1,6 +1,11 @@
 /** Shared between the browser and the API server (server/). Dates travel as ISO strings. */
 
-export type QuizMode = 'read' | 'listen' | 'pick' | 'twin'
+/**
+ * Kana: read (type romaji), listen, pick, twin.
+ * Basic: meaning (Japanese → English), recall (English → Japanese), hear (audio → English), read (type the
+ * word's romaji), build (arrange sentence tiles), particle (fill the blank), reading (kanji word → kana).
+ */
+export type QuizMode = 'read' | 'listen' | 'pick' | 'twin' | 'meaning' | 'recall' | 'hear' | 'build' | 'particle' | 'reading'
 
 export interface CardDTO {
   id: string

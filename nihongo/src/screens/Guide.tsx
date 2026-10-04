@@ -11,6 +11,7 @@ const TOC = [
   { id: 'scripts', title: 'The three scripts' },
   { id: 'marks', title: 'Special marks' },
   { id: 'exam', title: 'Graduation exam' },
+  { id: 'basic', title: 'Basic level' },
   { id: 'glossary', title: 'Japanese in this app' },
 ]
 
@@ -32,6 +33,7 @@ const GLOSSARY: [jp: string, romaji: string, meaning: string][] = [
   ['中級', 'chūkyū', 'intermediate. Level 3.'],
   ['会話', 'kaiwa', 'conversation. Level 4.'],
   ['上級', 'jōkyū', 'advanced. Level 5.'],
+  ['自己紹介', 'jikoshōkai', 'self-introduction. Basic Unit 1.'],
   ['女', 'onna', 'woman (female voice).'],
   ['男', 'otoko', 'man (male voice).'],
 ]
@@ -138,6 +140,26 @@ export function Guide({ nav, section }: { nav: Nav; section?: string }) {
       <section id="exam" className="card pad guide-section">
         <h2>Graduation exam</h2>
         <p>Unlocks when every hiragana and katakana lesson is done: 30 questions (12 hiragana, 12 katakana, 6 words). Score 85% to complete Beginner. It doesn't touch your review schedule, and you can retake it anytime.</p>
+      </section>
+
+      <section id="basic" className="card pad guide-section">
+        <h2>Basic level</h2>
+        <p>Opens after the graduation exam. Lessons come in units; each unit ends with a test (80% to pass). There are three kinds of lesson:</p>
+        <ul className="guide-list">
+          <li><strong>Vocabulary:</strong> about 8 words, each with audio, Sensei's notes and a sentence that uses it.</li>
+          <li><strong>Grammar:</strong> one rule, shown as labelled blocks, then example sentences broken down part by part: the kana, how it sounds, and what each part does.</li>
+          <li><strong>Kanji:</strong> characters behind words you already know, with their meaning, readings and a tracing pad. Kanji always comes with its reading on top.</li>
+        </ul>
+        <h3 className="h-sub">New question types</h3>
+        <ul className="guide-list">
+          <li><strong>What does this mean?</strong> See a word, sentence or kanji, pick the English.</li>
+          <li><strong>Which word is it?</strong> See the English (or a number), pick the Japanese.</li>
+          <li><strong>What did you hear?</strong> Listen, pick the meaning. R replays, the snail plays it slowly.</li>
+          <li><strong>Build it in Japanese:</strong> tap the blocks into the right order. There's always a block or two that doesn't belong. Any natural word order counts ("at home, rice, eat" or "rice, at home, eat"). Backspace undoes, Enter checks.</li>
+          <li><strong>Which particle fills the gap?</strong> は, か, の, を, に, で… Particles are tiny and do all the work. Where two are equally right (に and へ for "go to"), either counts.</li>
+          <li><strong>How is this read?</strong> See a word in kanji, pick its reading.</li>
+        </ul>
+        <p className="muted small">Particles are highlighted in red in every sentence breakdown. One trap: the particle は is pronounced "wa".</p>
       </section>
 
       <section id="glossary" className="card pad guide-section">

@@ -1,4 +1,7 @@
 import react from '@vitejs/plugin-react'
+import { createReadStream, existsSync } from 'node:fs'
+import type { IncomingMessage, ServerResponse } from 'node:http'
+import { extname, resolve } from 'node:path'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import { apiMiddleware } from './server/api.ts'
 import { engineMiddleware } from './server/engines.ts'
@@ -19,6 +22,7 @@ function api(env: Record<string, string>): Plugin {
   return {
     name: 'nihongo-api',
     configureServer: server => {
+      server.middlewares.use('/audio', audioFiles)
       server.middlewares.use(engines)
       server.middlewares.use('/api', mw)
     },
@@ -27,6 +31,23 @@ function api(env: Record<string, string>): Plugin {
       server.middlewares.use('/api', mw)
     },
   }
+}
+
+const AUDIO_DIR = resolve('public/audio')
+const AUDIO_TYPES: Record<string, string> = { '.mp3': 'audio/mpeg', '.json': 'application/json; charset=utf-8' }
+
+/**
+ * Voice clips straight from disk. Vite only knows about public files it has seen, and public/audio is
+ * excluded from the watcher (thousands of files), so clips recorded by `npm run audio` while the dev
+ * server runs would otherwise 404 into index.html and fail to decode.
+ */
+function audioFiles(req: IncomingMessage, res: ServerResponse, next: () => void) {
+  const rel = decodeURIComponent((req.url ?? '').split('?')[0])
+  const file = resolve(AUDIO_DIR, '.' + rel)
+  const type = AUDIO_TYPES[extname(file)]
+  if (!type || !file.startsWith(AUDIO_DIR) || !existsSync(file)) return next()
+  res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-cache' })
+  createReadStream(file).pipe(res)
 }
 
 // https://vite.dev/config/

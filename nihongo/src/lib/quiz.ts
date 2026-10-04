@@ -2,9 +2,11 @@ import { ALL_KANA, kanaByChar, matchesRomaji, soundsSame, type Kana } from '../d
 import { toRomaji } from './romaji'
 import type { QuizMode } from './types'
 
+export type KanaMode = Extract<QuizMode, 'read' | 'listen' | 'pick' | 'twin'>
+
 export interface Question {
   kana: Kana
-  mode: QuizMode
+  mode: KanaMode
   /** Multiple-choice options (every mode except 'read'). */
   options: Kana[]
 }
@@ -68,13 +70,13 @@ function distractors(answer: Kana, learned: Set<string>, n = 3): Kana[] {
 }
 
 /** Modes a card can be asked in. "twin" (hiragana → katakana) needs the hiragana twin to be learned. */
-export function modesFor(k: Kana, learned: Set<string>): QuizMode[] {
-  const modes: QuizMode[] = ['read', 'listen', 'pick']
+export function modesFor(k: Kana, learned: Set<string>): KanaMode[] {
+  const modes: KanaMode[] = ['read', 'listen', 'pick']
   if (k.twin && learned.has(`hira:${k.twin}`)) modes.push('twin')
   return modes
 }
 
-export function makeQuestion(kana: Kana, learned: Set<string>, mode?: QuizMode): Question {
+export function makeQuestion(kana: Kana, learned: Set<string>, mode?: KanaMode): Question {
   const modes = modesFor(kana, learned)
   const m = mode ?? modes[Math.floor(Math.random() * modes.length)]
   const options = m === 'read' ? [] : shuffle([kana, ...distractors(kana, learned)])

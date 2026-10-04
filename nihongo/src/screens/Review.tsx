@@ -1,31 +1,38 @@
 import { ArrowRight, Clock, GraduationCap, Home as HomeIcon, RotateCcw, Sparkles, Target, Trophy, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Rating } from 'ts-fsrs'
+import { ItemDetail } from '../components/basic'
+import { BasicQuiz, type AnswerResult } from '../components/BasicQuiz'
 import { formatWait, Furigana, Glyph, Sensei, SpeakButton, StatTile } from '../components/ui'
-import { ALL_KANA, kanaById, nextRow, rowOf, type Kana } from '../data/kana'
-import { api, invalidate } from '../lib/api'
+import { basicLesson, nextBasicLesson, unitOf, UNITS, unitTestId, type BasicItem } from '../data/basic'
+import { audioFor, itemLabel, lessonRef, studyItem, type StudyItem } from '../data/items'
+import { ALL_KANA, nextRow, rowOf, type Kana } from '../data/kana'
+import { api, invalidate, useData } from '../lib/api'
+import { basicPrompt, makeBasicQuestion, questionAudio, type BasicQuestion } from '../lib/basicQuiz'
 import { checkTyped, isConfusable, makeQuestion, shuffle, type Question } from '../lib/quiz'
 import { say, type Mood } from '../lib/sensei'
-import { updateSettings, useSettings, type KanaFont } from '../lib/settings'
+import { getSettings, updateSettings, useSettings, type KanaFont } from '../lib/settings'
 import { preload, speak } from '../lib/speech'
 import { gradeCard, ratingFor } from '../lib/srs'
 import type { Nav } from '../nav'
 
 interface Item {
-  kana: Kana
+  item: StudyItem
   /** Missed cards come back once at the end of the session. */
   retry: boolean
 }
+
+type Q = { kind: 'kana'; q: Question } | { kind: 'basic'; q: BasicQuestion }
 
 interface Feedback {
   correct: boolean
   line: string
   mood: Mood
-  chosenId?: string
+  chosen?: string
   typed?: string
 }
 
-const PROMPTS: Record<Question['mode'], string> = {
+const KANA_PROMPTS: Record<Question['mode'], string> = {
   read: 'Type the romaji',
   listen: 'Which one did you hear?',
   pick: 'Which kana is this?',
@@ -42,21 +49,39 @@ function examPicks(): string[] {
     ...pick(k => k.kind === 'word', 6),
   ])
 }
+
+/** A unit test samples every kind of item: 40% words, 40% sentences, 20% kanji. */
+function unitTestPicks(unitId: string): string[] {
+  const u = unitOf(unitId)!
+  const items = u.lessons.flatMap(l => l.items)
+  const pick = (t: BasicItem['type'], n: number) => shuffle(items.filter(i => i.type === t)).slice(0, n).map(i => i.id)
+  const n = u.test.size
+  return shuffle([...pick('word', Math.round(n * 0.4)), ...pick('sentence', Math.round(n * 0.4)), ...pick('kanji', n - 2 * Math.round(n * 0.4))])
+}
+
 const FONTS: KanaFont[] = ['textbook', 'mincho', 'gothic']
 const AUTO_ADVANCE_MS = 1100
 
-export function Review({ ids, practice, exam, rowId, nav }: { ids?: string[]; practice?: boolean; exam?: boolean; rowId?: string; nav: Nav }) {
-  // Exams and practice never touch the review schedule.
-  const graded = !practice && !exam
+/** "わたし (watashi): I, me" — what Sensei names as the right answer. */
+function answerLabel(i: StudyItem): string {
+  if (i.type === 'kana') return `${i.kana.kana} (${i.kana.romaji})`
+  if (i.type === 'word') return `${i.kana} (${i.romaji}): ${i.meaning}`
+  if (i.type === 'kanji') return `${i.char}: ${i.meaning}`
+  return 'the one below'
+}
+
+export function Review({ ids, practice, exam, unit, rowId, nav }: { ids?: string[]; practice?: boolean; exam?: boolean; unit?: string; rowId?: string; nav: Nav }) {
+  // Tests and practice never touch the review schedule.
+  const test = exam || !!unit
+  const graded = !practice && !test
   const settings = useSettings()
   const [queue, setQueue] = useState<Item[]>([])
   const [pos, setPos] = useState(0)
-  const [q, setQ] = useState<Question | null>(null)
+  const [q, setQ] = useState<Q | null>(null)
   const [font, setFont] = useState<KanaFont>(settings.kanaFont)
   const [phase, setPhase] = useState<'loading' | 'intro' | 'ask' | 'feedback' | 'done' | 'error'>('loading')
   const [fb, setFb] = useState<Feedback | null>(null)
-  const [typed, setTyped] = useState('')
-  const [results, setResults] = useState<{ kana: Kana; correct: boolean }[]>([])
+  const [results, setResults] = useState<{ item: StudyItem; correct: boolean }[]>([])
   const [saveError, setSaveError] = useState<string | null>(null)
 
   const queueRef = useRef<Item[]>([])
@@ -66,16 +91,18 @@ export function Review({ ids, practice, exam, rowId, nav }: { ids?: string[]; pr
   const timer = useRef<number | undefined>(undefined)
 
   const ask = (index: number) => {
-    const item = queueRef.current[index]
-    const question = makeQuestion(item.kana, learned.current)
+    const { item } = queueRef.current[index]
+    const question: Q = item.type === 'kana'
+      ? { kind: 'kana', q: makeQuestion(item.kana, learned.current) }
+      : { kind: 'basic', q: makeBasicQuestion(item, learned.current) }
     setPos(index)
     setQ(question)
     setFont(settings.fontRoulette ? FONTS[Math.floor(Math.random() * FONTS.length)] : settings.kanaFont)
-    setTyped('')
     setFb(null)
     setPhase('ask')
     started.current = performance.now()
-    if (question.mode === 'listen') speak(item.kana.kana)
+    if (question.kind === 'kana' && question.q.mode === 'listen') speak(item.type === 'kana' ? item.kana.kana : '')
+    if (question.kind === 'basic' && question.q.mode === 'hear') speak(questionAudio(question.q))
   }
 
   useEffect(() => {
@@ -87,22 +114,23 @@ export function Review({ ids, practice, exam, rowId, nav }: { ids?: string[]; pr
         all.forEach(c => reps.current.set(c.id, c.reps))
         const picked = exam
           ? examPicks()
-          : ids
-            ? shuffle(ids)
-            : practice
-              ? shuffle(all.map(c => c.id)).slice(0, 15)
-              : (await api.due(25)).map(c => c.id)
+          : unit
+            ? unitTestPicks(unit)
+            : ids
+              ? shuffle(ids)
+              : practice
+                ? shuffle(all.map(c => c.id)).slice(0, 15)
+                : (await api.due(25)).map(c => c.id)
         if (cancelled) return
         const items = picked.flatMap(id => {
-          const kana = kanaById(id)
-          return kana ? [{ kana, retry: false }] : []
+          const item = studyItem(id)
+          return item ? [{ item, retry: false }] : []
         })
-        // Everything a session can play: each kana, its options' look-alikes, and example words.
-        preload(items.flatMap(i => [i.kana.kana, ...(i.kana.confusables ?? []), ...(i.kana.example ? [i.kana.example.kana] : [])]))
+        preload(items.flatMap(i => audioFor(i.item)))
         queueRef.current = items
         setQueue(items)
         if (!items.length) setPhase('done')
-        else if (exam) setPhase('intro')
+        else if (test) setPhase('intro')
         else ask(0)
       } catch {
         if (!cancelled) setPhase('error')
@@ -123,67 +151,82 @@ export function Review({ ids, practice, exam, rowId, nav }: { ids?: string[]; pr
     else ask(n)
   }
 
-  const answer = (chosen?: Kana) => {
+  /** Everything after an answer: grading, retries, Sensei's verdict, audio. */
+  const settle = (r: { correct: boolean; given: string; confusedWith?: string; chosen?: string; typed?: string; extraMs?: number }) => {
     if (!q || phase !== 'ask') return
     const ms = performance.now() - started.current
-    const item = queueRef.current[pos]
-    const target = q.kana
-
-    let correct: boolean
-    let given: Kana | undefined
-    if (q.mode === 'read') {
-      if (!typed.trim()) return
-      const r = checkTyped(target, typed)
-      correct = r.correct
-      given = r.matched
-    } else {
-      given = chosen
-      correct = chosen?.id === target.id
-    }
+    const entry = queueRef.current[pos]
+    const target = entry.item
+    const mode = q.q.mode
 
     const cardReps = reps.current.get(target.id) ?? 0
-    const rating = ratingFor(correct, ms, q.mode, cardReps)
+    const rating = ratingFor(r.correct, ms, mode, cardReps, r.extraMs)
     if (graded) {
-      gradeCard({ cardId: target.id, grade: rating as 1 | 2 | 3 | 4, correct, mode: q.mode, ms: Math.round(ms), given: given?.kana ?? typed })
+      gradeCard({ cardId: target.id, grade: rating as 1 | 2 | 3 | 4, correct: r.correct, mode, ms: Math.round(ms), given: r.given })
         .then(() => setSaveError(null), (e: Error) => setSaveError(e.message))
       reps.current.set(target.id, cardReps + 1)
     }
-    if (!item.retry) setResults(r => [...r, { kana: target, correct }])
-    if (!correct && !item.retry && !exam) {
-      queueRef.current = [...queueRef.current, { kana: target, retry: true }]
+    if (!entry.retry) setResults(rs => [...rs, { item: target, correct: r.correct }])
+    if (!r.correct && !entry.retry && !test) {
+      queueRef.current = [...queueRef.current, { item: target, retry: true }]
       setQueue(queueRef.current)
     }
 
-    const answerStr = `${target.kana} (${target.romaji})`
     let line: string
     let mood: Mood
-    if (correct) {
+    if (r.correct) {
       line = say(rating === Rating.Easy ? 'fast' : 'correct', settings.roast)
       mood = rating === Rating.Easy ? 'shocked' : 'proud'
-    } else if (given && isConfusable(target, given)) {
-      line = say('confused', settings.roast, { given: `${given.kana} (${given.romaji})`, answer: answerStr })
+    } else if (r.confusedWith) {
+      line = say('confused', settings.roast, { given: r.confusedWith, answer: answerLabel(target) })
       mood = 'shocked'
+    } else if (target.type === 'sentence') {
+      line = say('wrongSee', settings.roast)
+      mood = 'disappointed'
     } else {
-      line = say('wrong', settings.roast, { answer: answerStr })
+      line = say('wrong', settings.roast, { answer: answerLabel(target) })
       mood = 'disappointed'
     }
 
-    setFb({ correct, line, mood, chosenId: chosen?.id, typed })
+    setFb({ correct: r.correct, line, mood, chosen: r.chosen, typed: r.typed })
     setPhase('feedback')
-    speak(target.kana)
-    if (correct) timer.current = window.setTimeout(next, AUTO_ADVANCE_MS)
+    speak(q.kind === 'kana' ? q.q.kana.kana : questionAudio(q.q))
+    // Sentences stay on screen when right, too: the breakdown is half the lesson.
+    if (r.correct && target.type !== 'sentence') timer.current = window.setTimeout(next, target.type === 'kana' ? AUTO_ADVANCE_MS : AUTO_ADVANCE_MS + 400)
   }
 
-  // Keyboard: 1-4 to pick, Enter to continue, R to replay audio.
+  const answerKana = (question: Question, chosen?: Kana, typed?: string) => {
+    let correct: boolean
+    let given: Kana | undefined
+    if (question.mode === 'read') {
+      if (!typed?.trim()) return
+      const res = checkTyped(question.kana, typed)
+      correct = res.correct
+      given = res.matched
+    } else {
+      given = chosen
+      correct = chosen?.id === question.kana.id
+    }
+    settle({
+      correct,
+      given: given?.kana ?? typed ?? '',
+      confusedWith: !correct && given && isConfusable(question.kana, given) ? `${given.kana} (${given.romaji})` : undefined,
+      chosen: chosen?.id,
+      typed,
+    })
+  }
+
+  const answerBasic = (question: BasicQuestion, r: AnswerResult & { chosen?: string }) => {
+    const i = question.item
+    settle({ ...r, extraMs: question.mode === 'read' && i.type === 'word' ? i.romaji.length * 250 : 0 })
+  }
+
+  // Enter continues after an answer. (Each question type handles its own keys while asking.)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (phase === 'feedback' && e.key === 'Enter') {
         e.preventDefault()
         next()
-      } else if (phase === 'ask' && q && q.mode !== 'read') {
-        const n = Number(e.key)
-        if (n >= 1 && n <= q.options.length) answer(q.options[n - 1])
-        else if (e.key.toLowerCase() === 'r') speak(q.kana.kana)
       }
     }
     window.addEventListener('keydown', onKey)
@@ -194,13 +237,14 @@ export function Review({ ids, practice, exam, rowId, nav }: { ids?: string[]; pr
     if (phase !== 'done' || !results.length) return null
     const right = results.filter(r => r.correct).length
     const pct = right / results.length
-    const passed = pct >= EXAM_PASS
-    const kind = exam ? (passed ? 'examPass' : 'examFail') : pct === 1 ? 'sessionPerfect' : pct >= 0.75 ? 'sessionGood' : 'sessionBad'
-    const mood: Mood = exam ? (passed ? 'proud' : 'disappointed') : pct === 1 ? 'proud' : pct >= 0.75 ? 'smug' : 'disappointed'
-    return { right, pct, passed, line: say(kind, settings.roast), mood, missed: results.filter(r => !r.correct).map(r => r.kana) }
-  }, [phase, results, settings.roast, exam])
+    const passMark = exam ? EXAM_PASS : unit ? unitOf(unit)!.test.pass : 1
+    const passed = pct >= passMark
+    const kind = exam ? (passed ? 'examPass' : 'examFail') : unit ? (passed ? 'unitPass' : 'unitFail') : pct === 1 ? 'sessionPerfect' : pct >= 0.75 ? 'sessionGood' : 'sessionBad'
+    const mood: Mood = test ? (passed ? 'proud' : 'disappointed') : pct === 1 ? 'proud' : pct >= 0.75 ? 'smug' : 'disappointed'
+    return { right, pct, passed, passMark, line: say(kind, settings.roast), mood, missed: results.filter(r => !r.correct).map(r => r.item) }
+  }, [phase, results, settings.roast, exam, unit, test])
 
-  // Record results once, when the session finishes: the exam, or the quiz right after a lesson.
+  // Record results once, when the session finishes: a test, or the quiz right after a lesson.
   const recorded = useRef(false)
   const [lessonBest, setLessonBest] = useState<{ best: number; attempts: number } | null>(null)
   const [nextUp, setNextUp] = useState<{ at: number; learnedIds: Set<string> } | null>(null)
@@ -208,35 +252,48 @@ export function Review({ ids, practice, exam, rowId, nav }: { ids?: string[]; pr
     if (!summary || recorded.current) return
     recorded.current = true
     if (exam) {
+      const s = getSettings()
+      const firstPass = summary.passed && !s.beginnerPassedAt
       updateSettings({
-        beginnerBest: Math.max(settings.beginnerBest, summary.pct),
-        ...(summary.passed && !settings.beginnerPassedAt ? { beginnerPassedAt: new Date().toISOString() } : {}),
+        beginnerBest: Math.max(s.beginnerBest, summary.pct),
+        ...(firstPass ? { beginnerPassedAt: new Date().toISOString(), homeDeck: 'basic' as const } : {}),
       })
     }
-    if (rowId) api.lessonResult(rowId, summary.pct).then(r => { setLessonBest(r); invalidate() }, () => {})
-    // "What happens next": when do these characters come back?
+    const resultId = unit ? unitTestId(unitOf(unit)!) : rowId
+    if (resultId) api.lessonResult(resultId, summary.pct).then(r => { setLessonBest(r); invalidate() }, () => {})
+    // "What happens next": when do these come back?
     if (graded) {
       api.cards().then(all => {
-        const mine = all.filter(c => queueRef.current.some(it => it.kana.id === c.id))
+        const mine = all.filter(c => queueRef.current.some(it => it.item.id === c.id))
         const at = mine.map(c => Date.parse(c.due)).sort((a, b) => a - b)[0]
         if (at) setNextUp({ at, learnedIds: new Set(all.map(c => c.id)) })
       }, () => {})
     }
-  }, [exam, rowId, graded, summary, settings.beginnerBest, settings.beginnerPassedAt])
+  }, [exam, unit, rowId, graded, summary])
 
   if (phase === 'loading') return <div className="skeleton-page" />
 
   if (phase === 'intro') {
+    const u = unit ? unitOf(unit)! : null
     return (
       <div className="page narrow">
         <div className="page-title">
-          <span className="eyebrow">Beginner · Final</span>
-          <h1>Graduation exam</h1>
+          <span className="eyebrow">{u ? `Basic · Unit ${u.n}` : 'Beginner · Final'}</span>
+          <h1>{u ? `Unit ${u.n} test: ${u.title}` : 'Graduation exam'}</h1>
         </div>
-        <Sensei mood="smug" line={say('examIntro', settings.roast)} />
+        <Sensei mood="smug" line={say(u ? 'unitTestIntro' : 'examIntro', settings.roast)} />
         <ul className="exam-rules">
-          <li><strong>30 questions:</strong> 12 hiragana, 12 katakana, 6 words with small tsu and long vowels.</li>
-          <li><strong>Pass mark 85%</strong> (26 of 30). No retries during the exam.</li>
+          {u ? (
+            <>
+              <li><strong>{queue.length} questions</strong> from the whole unit: words, sentences and kanji, in every question type.</li>
+              <li><strong>Pass mark {Math.round(u.test.pass * 100)}%</strong> ({Math.ceil(queue.length * u.test.pass)} of {queue.length}). No retries during the test.</li>
+            </>
+          ) : (
+            <>
+              <li><strong>30 questions:</strong> 12 hiragana, 12 katakana, 6 words with small tsu and long vowels.</li>
+              <li><strong>Pass mark 85%</strong> (26 of 30). No retries during the exam.</li>
+            </>
+          )}
           <li>Doesn't affect your review schedule. You can retake it anytime.</li>
         </ul>
         <div className="actions">
@@ -267,14 +324,18 @@ export function Review({ ids, practice, exam, rowId, nav }: { ids?: string[]; pr
         </div>
       )
     }
+    const u = unit ? unitOf(unit) : undefined
+    const lessonTitle = rowId ? lessonRef(rowId)?.title ?? '' : ''
     return (
       <div className="page narrow">
         <div className="page-title">
-          <span className="eyebrow">{exam ? 'Graduation exam' : rowId ? `Lesson quiz · ${rowOf(rowId)?.title ?? ''}` : practice ? 'Practice' : 'Review session'}</span>
+          <span className="eyebrow">{exam ? 'Graduation exam' : u ? `Unit ${u.n} test` : rowId ? `Lesson quiz · ${lessonTitle}` : practice ? 'Practice' : 'Review session'}</span>
           <h1>
             {exam
               ? summary.passed ? <><Trophy size={30} className="inline-icon" /> Beginner complete.</> : 'Not yet.'
-              : summary.pct === 1 ? 'Flawless.' : summary.pct >= 0.75 ? 'Not bad.' : 'Well. That happened.'}
+              : u
+                ? summary.passed ? <><Trophy size={30} className="inline-icon" /> Unit {u.n} passed.</> : 'Not yet.'
+                : summary.pct === 1 ? 'Flawless.' : summary.pct >= 0.75 ? 'Not bad.' : 'Well. That happened.'}
           </h1>
         </div>
         <Sensei mood={summary.mood} line={summary.line} />
@@ -283,7 +344,7 @@ export function Review({ ids, practice, exam, rowId, nav }: { ids?: string[]; pr
           <StatTile
             label={rowId ? 'Lesson score' : 'Accuracy'}
             value={`${Math.round(summary.pct * 100)}%`}
-            sub={exam ? `Pass mark ${EXAM_PASS * 100}%` : rowId && lessonBest ? `Best ${Math.round(lessonBest.best * 100)}% · attempt ${lessonBest.attempts}` : undefined}
+            sub={test ? `Pass mark ${Math.round(summary.passMark * 100)}%` : rowId && lessonBest ? `Best ${Math.round(lessonBest.best * 100)}% · attempt ${lessonBest.attempts}` : undefined}
           />
         </div>
         {nextUp && (
@@ -298,23 +359,26 @@ export function Review({ ids, practice, exam, rowId, nav }: { ids?: string[]; pr
         )}
         {summary.missed.length > 0 && (
           <section>
-            <h2 className="h-sub">{exam ? 'Missed: drill these before retaking' : "Missed: they'll be back soon"}</h2>
-            <div className="kana-grid">
-              {summary.missed.map(k => (
-                <button key={k.id} className="kana-cell" onClick={() => speak(k.kana)}>
-                  <Glyph text={k.kana} font={settings.kanaFont} />
-                  <small>{k.romaji}</small>
-                </button>
-              ))}
-            </div>
+            <h2 className="h-sub">{test ? 'Missed: drill these before retaking' : "Missed: they'll be back soon"}</h2>
+            <MissedGrid items={summary.missed} font={settings.kanaFont} />
           </section>
         )}
         {rowId ? (
-          <LessonActions rowId={rowId} pct={summary.pct} learnedIds={nextUp?.learnedIds} ids={queueRef.current.filter(i => !i.retry).map(i => i.kana.id)} nav={nav} />
+          <LessonActions rowId={rowId} pct={summary.pct} learnedIds={nextUp?.learnedIds} ids={queueRef.current.filter(i => !i.retry).map(i => i.item.id)} nav={nav} />
+        ) : u && summary.passed && UNITS[UNITS.indexOf(u) + 1] ? (
+          <div className="actions">
+            <button className="btn primary" onClick={() => nav({ name: 'lesson', rowId: UNITS[UNITS.indexOf(u) + 1].lessons[0].id })}><Sparkles size={17} /> Start Unit {u.n + 1}: {UNITS[UNITS.indexOf(u) + 1].title}</button>
+            <button className="btn secondary" onClick={() => nav({ name: 'home' })}><HomeIcon size={17} /> Home</button>
+          </div>
+        ) : exam && summary.passed ? (
+          <div className="actions">
+            <button className="btn primary" onClick={() => nav({ name: 'lesson', rowId: 'u1-hello' })}><Sparkles size={17} /> Start Basic: Unit 1</button>
+            <button className="btn secondary" onClick={() => nav({ name: 'home' })}><HomeIcon size={17} /> Home</button>
+          </div>
         ) : (
           <div className="actions">
             <button className="btn primary" onClick={() => nav({ name: 'home' })}><HomeIcon size={17} /> Home</button>
-            <button className="btn secondary" onClick={() => nav({ name: 'review', practice: true })}><RotateCcw size={17} /> More practice</button>
+            {!test && <button className="btn secondary" onClick={() => nav({ name: 'review', practice: true })}><RotateCcw size={17} /> More practice</button>}
           </div>
         )}
       </div>
@@ -322,8 +386,9 @@ export function Review({ ids, practice, exam, rowId, nav }: { ids?: string[]; pr
   }
 
   if (!q) return null
-  const target = q.kana
+  const target = queueRef.current[pos].item
   const revealed = phase === 'feedback'
+  const eyebrow = q.kind === 'kana' ? KANA_PROMPTS[q.q.mode] : basicPrompt(q.q)
 
   return (
     <div className="page quiz">
@@ -332,81 +397,22 @@ export function Review({ ids, practice, exam, rowId, nav }: { ids?: string[]; pr
         <div className="progress" aria-label={`Question ${pos + 1} of ${queue.length}`}>
           <div style={{ width: `${(pos / queue.length) * 100}%` }} />
         </div>
-        <span className="muted small tabular">{practice && <Target size={13} className="inline-icon" />}{exam && <GraduationCap size={13} className="inline-icon" />} {Math.min(pos + 1, queue.length)}/{queue.length}</span>
+        <span className="muted small tabular">{practice && <Target size={13} className="inline-icon" />}{test && <GraduationCap size={13} className="inline-icon" />} {Math.min(pos + 1, queue.length)}/{queue.length}</span>
       </div>
 
-      <div className={`quiz-card card ${revealed ? (fb?.correct ? 'right' : 'wrong') : ''}`} key={pos}>
-        <span className="eyebrow">{PROMPTS[q.mode]}</span>
-
-        {q.mode === 'read' && <Glyph text={target.kana} font={font} className={target.kind === 'word' ? 'glyph-quiz-word' : 'glyph-quiz'} />}
-        {q.mode === 'twin' && (
-          <div className="twin-prompt">
-            <Glyph text={target.twin!} font={font} className="glyph-quiz" />
-            <span className="muted small">hiragana "{target.romaji}"</span>
-          </div>
-        )}
-        {q.mode === 'pick' && <div className="romaji-quiz">{target.romaji}</div>}
-        {q.mode === 'listen' && (
-          <div className="listen-prompt">
-            {revealed ? <Glyph text={target.kana} font={font} className={target.kind === 'word' ? 'glyph-quiz-word' : 'glyph-quiz'} /> : <SpeakButton text={target.kana} size="lg" label="Replay (R)" showSlow />}
-          </div>
-        )}
-
-        {q.mode === 'read' ? (
-          <form className="type-answer" onSubmit={e => { e.preventDefault(); answer() }}>
-            <input
-              autoFocus
-              value={revealed ? fb?.typed ?? typed : typed}
-              onChange={e => setTyped(e.target.value)}
-              readOnly={revealed}
-              placeholder="romaji…"
-              aria-label="Your answer in romaji"
-              autoComplete="off"
-              autoCapitalize="off"
-              spellCheck={false}
-            />
-            {!revealed && <button className="btn primary" type="submit">Check</button>}
-          </form>
-        ) : (
-          <div className="options">
-            {q.options.map((o, i) => {
-              const cls = revealed ? (o.id === target.id ? 'right' : o.id === fb?.chosenId ? 'wrong' : 'dim') : ''
-              return (
-                <button key={o.id} className={`option ${cls} ${o.kind === 'word' ? 'option-word' : ''}`} disabled={revealed} onClick={() => answer(o)}>
-                  <kbd>{i + 1}</kbd>
-                  <Glyph text={o.kana} font={font} />
-                  {revealed && <small>{o.romaji}</small>}
-                </button>
-              )
-            })}
-          </div>
-        )}
-
-        {revealed && q.mode !== 'pick' && <span className="romaji-pill">{target.romaji}</span>}
+      <div className={`quiz-card card ${revealed ? (fb?.correct ? 'right' : 'wrong') : ''}`} key={pos} data-item={target.id}>
+        <span className="eyebrow">{eyebrow}</span>
+        {q.kind === 'kana'
+          ? <KanaQuiz q={q.q} revealed={revealed} fb={fb} font={font} onAnswer={(chosen, typed) => answerKana(q.q, chosen, typed)} />
+          : <BasicQuiz q={q.q} revealed={revealed} correct={fb?.correct} chosen={fb?.chosen} font={font} onAnswer={r => answerBasic(q.q, r)} />}
       </div>
 
       {revealed && fb && (
         <div className={`feedback ${fb.correct ? 'right' : 'wrong'}`}>
           <Sensei mood={fb.mood} line={fb.line} compact />
-          {!fb.correct && (
-            <div className="feedback-extra">
-              <p className="mnemonic">{target.mnemonic}</p>
-              {target.kind === 'word' && (
-                <div className="example-inline">
-                  <span className="example-inline-word"><Furigana kanji={target.written ?? target.kana} reading={target.kana} /></span>
-                  <span className="muted">{target.romaji} · {target.meaning}</span>
-                  <SpeakButton text={target.kana} size="sm" showSlow label="Play word" />
-                </div>
-              )}
-              {target.example && (
-                <div className="example-inline">
-                  <span className="example-inline-word"><Furigana kanji={target.example.written ?? target.example.kana} reading={target.example.kana} /></span>
-                  <span className="muted">{target.example.meaning}</span>
-                  <SpeakButton text={target.example.kana} size="sm" label="Play word" />
-                </div>
-              )}
-            </div>
-          )}
+          {target.type === 'kana'
+            ? !fb.correct && <KanaDetail k={target.kana} />
+            : (!fb.correct || target.type === 'sentence') && <ItemDetail item={target} sentenceShown={q.kind === 'basic' && ['meaning', 'hear', 'particle'].includes(q.q.mode)} />}
           <button className="btn primary" autoFocus onClick={next}>Continue <kbd>Enter</kbd> <ArrowRight size={16} /></button>
         </div>
       )}
@@ -415,10 +421,118 @@ export function Review({ ids, practice, exam, rowId, nav }: { ids?: string[]; pr
   )
 }
 
+/** The kana question types: read (type), listen, pick, twin. */
+function KanaQuiz({ q, revealed, fb, font, onAnswer }: { q: Question; revealed: boolean; fb: Feedback | null; font: KanaFont; onAnswer: (chosen?: Kana, typed?: string) => void }) {
+  const [typed, setTyped] = useState('')
+  const target = q.kana
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (revealed || q.mode === 'read') return
+      const n = Number(e.key)
+      if (n >= 1 && n <= q.options.length) onAnswer(q.options[n - 1])
+      else if (e.key.toLowerCase() === 'r') speak(target.kana)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
+
+  return (
+    <>
+      {q.mode === 'read' && <Glyph text={target.kana} font={font} className={target.kind === 'word' ? 'glyph-quiz-word' : 'glyph-quiz'} />}
+      {q.mode === 'twin' && (
+        <div className="twin-prompt">
+          <Glyph text={target.twin!} font={font} className="glyph-quiz" />
+          <span className="muted small">hiragana "{target.romaji}"</span>
+        </div>
+      )}
+      {q.mode === 'pick' && <div className="romaji-quiz">{target.romaji}</div>}
+      {q.mode === 'listen' && (
+        <div className="listen-prompt">
+          {revealed ? <Glyph text={target.kana} font={font} className={target.kind === 'word' ? 'glyph-quiz-word' : 'glyph-quiz'} /> : <SpeakButton text={target.kana} size="lg" label="Replay (R)" showSlow />}
+        </div>
+      )}
+
+      {q.mode === 'read' ? (
+        <form className="type-answer" onSubmit={e => { e.preventDefault(); if (typed.trim()) onAnswer(undefined, typed) }}>
+          <input
+            autoFocus
+            value={revealed ? fb?.typed ?? typed : typed}
+            onChange={e => setTyped(e.target.value)}
+            readOnly={revealed}
+            placeholder="romaji…"
+            aria-label="Your answer in romaji"
+            autoComplete="off"
+            autoCapitalize="off"
+            spellCheck={false}
+          />
+          {!revealed && <button className="btn primary" type="submit">Check</button>}
+        </form>
+      ) : (
+        <div className="options">
+          {q.options.map((o, i) => {
+            const cls = revealed ? (o.id === target.id ? 'right' : o.id === fb?.chosen ? 'wrong' : 'dim') : ''
+            return (
+              <button key={o.id} className={`option ${cls} ${o.kind === 'word' ? 'option-word' : ''}`} disabled={revealed} onClick={() => onAnswer(o)}>
+                <kbd>{i + 1}</kbd>
+                <Glyph text={o.kana} font={font} />
+                {revealed && <small>{o.romaji}</small>}
+              </button>
+            )
+          })}
+        </div>
+      )}
+
+      {revealed && q.mode !== 'pick' && <span className="romaji-pill">{target.romaji}</span>}
+    </>
+  )
+}
+
+function KanaDetail({ k }: { k: Kana }) {
+  return (
+    <div className="feedback-extra">
+      <p className="mnemonic">{k.mnemonic}</p>
+      {k.kind === 'word' && (
+        <div className="example-inline">
+          <span className="example-inline-word"><Furigana kanji={k.written ?? k.kana} reading={k.kana} /></span>
+          <span className="muted">{k.romaji} · {k.meaning}</span>
+          <SpeakButton text={k.kana} size="sm" showSlow label="Play word" />
+        </div>
+      )}
+      {k.example && (
+        <div className="example-inline">
+          <span className="example-inline-word"><Furigana kanji={k.example.written ?? k.example.kana} reading={k.example.kana} /></span>
+          <span className="muted">{k.example.meaning}</span>
+          <SpeakButton text={k.example.kana} size="sm" label="Play word" />
+        </div>
+      )}
+    </div>
+  )
+}
+
+function MissedGrid({ items, font }: { items: StudyItem[]; font: KanaFont }) {
+  return (
+    <div className="kana-grid">
+      {items.map(i => {
+        const l = itemLabel(i)
+        const audio = audioFor(i)[0]
+        const long = i.type === 'sentence' || l.jp.length > 4
+        return (
+          <button key={i.id} className={`kana-cell ${long ? 'missed-long' : ''}`} onClick={() => audio && speak(audio)} title={l.meaning || l.romaji}>
+            <Glyph text={l.jp} font={font} />
+            <small>{i.type === 'kana' ? l.romaji : l.meaning}</small>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
 /** After a lesson's quiz: under 100% → redo it (or just the quiz); 100% → move on. */
 function LessonActions({ rowId, pct, ids, learnedIds, nav }: { rowId: string; pct: number; ids: string[]; learnedIds?: Set<string>; nav: Nav }) {
-  const row = rowOf(rowId)
-  const next = learnedIds ? nextRow(learnedIds) : undefined
+  const settings = useSettings()
+  const { data: lessonResults } = useData(api.lessons)
+  const basic = basicLesson(rowId)
   if (pct < 1) {
     return (
       <div className="actions">
@@ -428,12 +542,20 @@ function LessonActions({ rowId, pct, ids, learnedIds, nav }: { rowId: string; pc
       </div>
     )
   }
+  const passedTests = new Set((lessonResults ?? []).filter(r => r.rowId.endsWith('-test') && r.best >= (unitOf(r.rowId.replace(/-test$/, ''))?.test.pass ?? 1)).map(r => r.rowId))
+  const next = !learnedIds ? undefined
+    : basic ? nextBasicLesson(learnedIds, !!settings.beginnerPassedAt, passedTests)
+    : nextRow(learnedIds)
+  const nextTitle = next ? (basic ? next.title : rowOf(next.id)?.title) : undefined
+  const unitDone = basic && !next && learnedIds && unitOf(basic.unit)!.lessons.every(l => l.items.every(i => learnedIds.has(i.id)))
   return (
     <div className="actions">
-      {next && next.id !== row?.id ? (
-        <button className="btn primary" onClick={() => nav({ name: 'lesson', rowId: next.id })}><Sparkles size={17} /> Next lesson: {next.title}</button>
+      {next && next.id !== rowId ? (
+        <button className="btn primary" onClick={() => nav({ name: 'lesson', rowId: next.id })}><Sparkles size={17} /> Next lesson: {nextTitle}</button>
+      ) : unitDone ? (
+        <button className="btn primary" onClick={() => nav({ name: 'review', unit: basic.unit })}><GraduationCap size={17} /> Take the Unit {unitOf(basic.unit)!.n} test</button>
       ) : null}
-      <button className={`btn ${next ? 'secondary' : 'primary'}`} onClick={() => nav({ name: 'home' })}><HomeIcon size={17} /> Home</button>
+      <button className={`btn ${next || unitDone ? 'secondary' : 'primary'}`} onClick={() => nav({ name: 'home' })}><HomeIcon size={17} /> Home</button>
     </div>
   )
 }

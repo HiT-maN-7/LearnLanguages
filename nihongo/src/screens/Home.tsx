@@ -2,7 +2,9 @@ import { ArrowRight, BookOpen, Check, Clock, Flame, GraduationCap, Lock, Repeat,
 import { useEffect, useMemo } from 'react'
 import { State } from 'ts-fsrs'
 import { formatWait, InfoTip, Jp, Meter, ProgressRing, SectionHead, Segmented, Sensei, StatTile, useNow } from '../components/ui'
-import { ALL_KANA, ALL_ROWS, beginnerComplete, DECKS, GROUP_LABELS, isRowUnlocked, kanaById, katakanaUnlocked, nextRow, type Deck, type KanaRow, type RowGroup } from '../data/kana'
+import { BASIC_ITEMS, BASIC_ROADMAP, basicLessonUnlocked, COMING_NEXT, KIND_LABEL, nextBasicLesson, unitLessonsDone, UNITS, unitTestId, type BasicLesson, type Unit } from '../data/basic'
+import { ALL_LESSONS, lessonOfCard } from '../data/items'
+import { ALL_KANA, beginnerComplete, DECKS, GROUP_LABELS, isRowUnlocked, katakanaUnlocked, nextRow, type KanaRow, type RowGroup } from '../data/kana'
 import { api, invalidate, useData } from '../lib/api'
 import { greeting, say } from '../lib/sensei'
 import { updateSettings, useSettings } from '../lib/settings'
@@ -14,11 +16,13 @@ export const DAILY_LESSONS = 2
 
 const JOURNEY = [
   { level: 'Beginner', jp: '入門', romaji: 'nyūmon', meaning: 'entry, introduction', modules: ['Hiragana', 'Katakana', 'Graduation exam'], taunt: 'Where everyone starts. Some people stay here forever.' },
-  { level: 'Basic', jp: '初級', romaji: 'shokyū', meaning: 'basic level', modules: ['N5 vocab', 'Particles', 'です / ます', 'Numbers & counters'], taunt: 'Being written. Sensei is taking his time. Out of spite.' },
+  { level: 'Basic', jp: '初級', romaji: 'shokyū', meaning: 'basic level', modules: BASIC_ROADMAP.map(m => m.label), taunt: 'Real words, real sentences, first kanji. Unlocks after the graduation exam.' },
   { level: 'Intermediate', jp: '中級', romaji: 'chūkyū', meaning: 'intermediate level', modules: ['Verb forms', 'Te-form', 'Casual speech', 'Kanji 300+'], taunt: 'Romaji gets taken away here. Start crying now to save time.' },
   { level: 'Conversational', jp: '会話', romaji: 'kaiwa', meaning: 'conversation', modules: ['Shadowing', 'Pitch accent', 'AI role-play'], taunt: 'A grumpy konbini clerk is waiting to judge you.' },
   { level: 'Expert', jp: '上級', romaji: 'jōkyū', meaning: 'advanced level', modules: ['Keigo', 'Slang', 'Kansai-ben', 'News'], taunt: 'Sensei gets more polite as you improve here. It\'s terrifying.' },
 ]
+
+type Tab = 'hiragana' | 'katakana' | 'basic'
 
 const isToday = (iso: string) => new Date(iso).toDateString() === new Date().toDateString()
 const pct = (x: number) => `${Math.round(x * 100)}%`
@@ -37,7 +41,7 @@ export function Home({ nav, user }: { nav: Nav; user: UserDTO }) {
     const learned = new Set(byId.keys())
     const due = cards.filter(c => Date.parse(c.due) <= t).length
     const nextDue = cards.map(c => Date.parse(c.due)).filter(x => x > t).sort((a, b) => a - b)[0]
-    const lessonsToday = new Set(cards.filter(c => isToday(c.added_at)).map(c => kanaById(c.id)?.row)).size
+    const lessonsToday = new Set(cards.filter(c => isToday(c.added_at)).map(c => lessonOfCard(c.id))).size
     const reviewedToday = stats?.days.find(d => new Date(d.day + 'T00:00').toDateString() === new Date().toDateString())?.count ?? 0
     return { byId, learned, due, nextDue, lessonsToday, reviewedToday }
   }, [cards, stats])
@@ -54,23 +58,37 @@ export function Home({ nav, user }: { nav: Nav; user: UserDTO }) {
   )
   const capLine = useMemo(() => say('lessonCap', settings.roast), [settings.roast])
   const unlockLine = useMemo(() => say('katakanaUnlocked', settings.roast), [settings.roast])
+  const basicLine = useMemo(() => say('basicUnlocked', settings.roast), [settings.roast])
 
   if (!view || !hello) return <div className="skeleton-page" />
 
   const { byId, learned, due } = view
-  const next = nextRow(learned)
   const allDone = beginnerComplete(learned)
   const passed = !!settings.beginnerPassedAt
+  const passedTests = new Set(UNITS.filter(u => (results.get(unitTestId(u))?.best ?? 0) >= u.test.pass).map(unitTestId))
+  // Kana until Beginner is done; Basic once the graduation exam is passed.
+  const nextKana = nextRow(learned)
+  const nextBasic = nextBasicLesson(learned, passed, passedTests)
+  const next = nextKana
+    ? { id: nextKana.id, title: nextKana.title, preview: nextKana.kana.slice(0, 5).map(k => k.kana).join(nextKana.group === 'special' ? '・' : '') }
+    : nextBasic ? { id: nextBasic.id, title: nextBasic.title, preview: nextBasic.title } : undefined
+  // A unit whose lessons are all done but whose test isn't passed yet.
+  const testDue = passed ? UNITS.find(u => unitLessonsDone(u, learned) && !passedTests.has(unitTestId(u))) : undefined
   const overCap = view.lessonsToday >= DAILY_LESSONS
   const kataOpen = katakanaUnlocked(learned)
-  const deck: Deck = settings.homeDeck === 'katakana' && kataOpen ? 'katakana' : settings.homeDeck
+  const tab: Tab = settings.homeDeck === 'katakana' && kataOpen ? 'katakana' : settings.homeDeck === 'basic' ? 'basic' : 'hiragana'
   const wait = view.nextDue ? view.nextDue - now : null
   const guide = (section: string) => () => nav({ name: 'guide', section })
   // Most recent learned lesson that isn't perfect yet: worth polishing.
-  const polish = ALL_ROWS
-    .filter(r => r.kana.every(k => learned.has(k.id)) && (results.get(r.id)?.best ?? 0) < 1)
+  const polish = ALL_LESSONS
+    .filter(l => l.ids.every(id => learned.has(id)) && (results.get(l.id)?.best ?? 0) < 1)
     .sort((a, b) => (results.get(b.id)?.updatedAt ?? '').localeCompare(results.get(a.id)?.updatedAt ?? ''))[0]
   const showWelcome = !settings.welcomeDismissed && learned.size === 0
+  // The ring tracks the current level: kana in Beginner, Basic items afterwards.
+  const basicLearned = BASIC_ITEMS.filter(i => learned.has(i.id)).length
+  const ring = passed
+    ? { value: basicLearned, total: BASIC_ITEMS.length, label: passedTests.size === UNITS.length ? `Unit ${UNITS.length} complete` : 'Basic phase' }
+    : { value: ALL_KANA.filter(k => learned.has(k.id)).length, total: ALL_KANA.length, label: 'Beginner phase' }
 
   // Today's plan: reviews → one new lesson → polish → (optional) practice.
   type Step = { key: string; state: 'todo' | 'done' | 'wait'; title: string; desc: string; action?: () => void; actionLabel?: string }
@@ -89,13 +107,32 @@ export function Home({ nav, user }: { nav: Nav; user: UserDTO }) {
             action: () => nav({ name: 'review', practice: true }),
             actionLabel: 'Practice now',
           },
-    {
+    next ? {
       key: 'lesson',
-      state: !next || overCap ? 'done' : 'todo',
-      title: !next ? (allDone ? 'All lessons done' : 'Next lesson locked') : overCap ? 'New lessons: done for today' : `New lesson: ${next.title}`,
-      desc: !next ? (allDone ? 'Every character learned. Time for the exam.' : 'Finish the current script first.') : overCap ? `${view.lessonsToday} lessons today. Let them sink in overnight.` : `${DAILY_LESSONS - view.lessonsToday} left today. About 5 minutes.${due ? ' (Reviews first is better, but your call.)' : ''}`,
-      action: next && !overCap ? () => nav({ name: 'lesson', rowId: next.id }) : undefined,
+      state: overCap ? 'done' : 'todo',
+      title: overCap ? 'New lessons: done for today' : `New lesson: ${next.title}`,
+      desc: overCap ? `${view.lessonsToday} lessons today. Let them sink in overnight.` : `${DAILY_LESSONS - view.lessonsToday} left today. About 5 minutes.${due ? ' (Reviews first is better, but your call.)' : ''}`,
+      action: overCap ? undefined : () => nav({ name: 'lesson', rowId: next.id }),
       actionLabel: due ? 'Start anyway' : 'Start',
+    } : allDone && !passed ? {
+      key: 'lesson',
+      state: 'todo',
+      title: 'Graduation exam',
+      desc: 'Every character learned. Pass the exam to unlock the Basic level.',
+      action: () => nav({ name: 'review', exam: true }),
+      actionLabel: 'Start',
+    } : testDue ? {
+      key: 'lesson',
+      state: 'todo',
+      title: `Unit ${testDue.n} test`,
+      desc: `Every lesson in "${testDue.title}" done. Pass the test (${Math.round(testDue.test.pass * 100)}%) to finish the unit.`,
+      action: () => nav({ name: 'review', unit: testDue.id }),
+      actionLabel: 'Start',
+    } : {
+      key: 'lesson',
+      state: 'done',
+      title: passed ? 'All lessons done' : 'Next lesson locked',
+      desc: passed ? `Unit ${UNITS.length + 1} is being written. Keep your reviews going so nothing slips.` : 'Finish the current script first.',
     },
     ...(polish ? [{
       key: 'polish',
@@ -149,11 +186,15 @@ export function Home({ nav, user }: { nav: Nav; user: UserDTO }) {
               </button>
             ) : next && !overCap ? (
               <button className="btn primary lg" onClick={() => nav({ name: 'lesson', rowId: next.id })}>
-                <Sparkles size={18} /> {learned.size ? 'Next lesson' : 'First lesson'}: <span lang="ja">{next.kana.slice(0, 5).map(k => k.kana).join(next.group === 'special' ? '・' : '')}</span>
+                <Sparkles size={18} /> {learned.size ? 'Next lesson' : 'First lesson'}: <span lang="ja">{next.preview}</span>
               </button>
             ) : allDone && !passed ? (
               <button className="btn primary lg" onClick={() => nav({ name: 'review', exam: true })}>
                 <GraduationCap size={18} /> Take the graduation exam
+              </button>
+            ) : testDue ? (
+              <button className="btn primary lg" onClick={() => nav({ name: 'review', unit: testDue.id })}>
+                <GraduationCap size={18} /> Take the Unit {testDue.n} test
               </button>
             ) : learned.size > 0 ? (
               <button className="btn secondary lg" onClick={() => nav({ name: 'review', practice: true })}>
@@ -166,11 +207,11 @@ export function Home({ nav, user }: { nav: Nav; user: UserDTO }) {
           )}
         </div>
         <div className="hero-side">
-          <ProgressRing value={learned.size} total={ALL_KANA.length} size={132}>
-            <span className="ring-value">{pct(learned.size / ALL_KANA.length)}</span>
-            <span className="ring-total">{learned.size} of {ALL_KANA.length}</span>
+          <ProgressRing value={ring.value} total={ring.total} size={132}>
+            <span className="ring-value">{pct(ring.value / ring.total)}</span>
+            <span className="ring-total">{ring.value} of {ring.total}</span>
           </ProgressRing>
-          <span className="muted small">{passed ? 'Beginner complete' : 'Beginner phase'}</span>
+          <span className="muted small">{ring.label}</span>
         </div>
       </section>
 
@@ -198,7 +239,33 @@ export function Home({ nav, user }: { nav: Nav; user: UserDTO }) {
         </ol>
       </section>
 
-      {allDone && (
+      {/* Units waiting for their test; if none, just the most recently finished one. */}
+      {(() => {
+        const ready = UNITS.filter(u => passed && unitLessonsDone(u, learned))
+        const waiting = ready.filter(u => !passedTests.has(unitTestId(u)))
+        return waiting.length ? waiting : ready.slice(-1)
+      })().map(u => {
+        const best = results.get(unitTestId(u))?.best
+        const ok = passedTests.has(unitTestId(u))
+        return (
+          <section key={u.id} className={`card pad exam-card ${ok ? 'passed' : ''}`}>
+            <div className="exam-icon">{ok ? <Trophy size={24} /> : <GraduationCap size={24} />}</div>
+            <div className="exam-body">
+              <h2>{ok ? `Unit ${u.n} complete` : `Unit ${u.n} test`}</h2>
+              <p className="muted">
+                {ok
+                  ? `Passed · best ${pct(best!)}. You can ${u.canDo} now. Keep the reviews going.`
+                  : `${u.test.size} questions from the whole unit: words, sentences and kanji. Score ${pct(u.test.pass)} to finish it.${best != null ? ` Best so far ${pct(best)}.` : ''}`}
+              </p>
+            </div>
+            <button className={`btn ${ok ? 'secondary' : 'primary'}`} onClick={() => nav({ name: 'review', unit: u.id })}>
+              {ok ? 'Retake' : 'Start test'} <ArrowRight size={16} />
+            </button>
+          </section>
+        )
+      })}
+
+      {allDone && !(passed && tab === 'basic') && (
         <section className={`card pad exam-card ${passed ? 'passed' : ''}`}>
           <div className="exam-icon">{passed ? <Trophy size={24} /> : <GraduationCap size={24} />}</div>
           <div className="exam-body">
@@ -231,22 +298,47 @@ export function Home({ nav, user }: { nav: Nav; user: UserDTO }) {
       <section>
         <SectionHead
           title="Lessons"
-          sub={deck === 'hiragana'
+          sub={tab === 'hiragana'
             ? 'Hiragana first: the rounded script for native Japanese words and grammar.'
-            : 'Katakana: the angular script for loanwords, names and emphasis. Same sounds as hiragana, new shapes.'}
+            : tab === 'katakana'
+              ? 'Katakana: the angular script for loanwords, names and emphasis. Same sounds as hiragana, new shapes.'
+              : 'Basic: real words, your first particles and kanji, built on the kana you know.'}
           right={
             <Segmented
-              label="Script"
-              value={deck}
+              label="Lessons"
+              value={tab}
               onChange={d => updateSettings({ homeDeck: d })}
               options={[
                 { value: 'hiragana', label: <><span lang="ja">ひらがな</span> <span className="seg-sub">Hiragana</span></> },
                 { value: 'katakana', label: <>{!kataOpen && <Lock size={12} />}<span lang="ja">カタカナ</span> <span className="seg-sub">Katakana</span></> },
+                { value: 'basic', label: <>{!passed && <Lock size={12} />}<span lang="ja">初級</span> <span className="seg-sub">Basic</span></> },
               ]}
             />
           }
         />
-        {deck === 'katakana' && !kataOpen ? (
+        {tab === 'basic' ? (
+          passed ? (
+            <>
+              {basicLearned === 0 && <Sensei mood="proud" line={basicLine} compact />}
+              {UNITS.map(u => <UnitLessons key={u.id} unit={u} learned={learned} byId={byId} next={nextBasic} results={results} passedTests={passedTests} nav={nav} />)}
+              <div className="card pad locked-note">
+                <Lock size={20} />
+                <div>
+                  <strong>Unit {UNITS.length + 1}: {COMING_NEXT.title} (coming next)</strong>
+                  <p className="muted small">{COMING_NEXT.blurb} Sensei is writing it. Slowly. Out of spite.</p>
+                </div>
+              </div>
+            </>
+          ) : (
+            <div className="card pad locked-note">
+              <Lock size={20} />
+              <div>
+                <strong>Basic unlocks after the Beginner graduation exam.</strong>
+                <p className="muted small">Every Basic lesson is written in kana, so you need both scripts first. {ALL_KANA.filter(k => learned.has(k.id)).length}/{ALL_KANA.length} kana learned so far.</p>
+              </div>
+            </div>
+          )
+        ) : tab === 'katakana' && !kataOpen ? (
           <div className="card pad locked-note">
             <Lock size={20} />
             <div>
@@ -256,10 +348,10 @@ export function Home({ nav, user }: { nav: Nav; user: UserDTO }) {
           </div>
         ) : (
           <>
-            {deck === 'katakana' && learned.size > 0 && !DECKS.katakana.rows[0].kana.some(k => learned.has(k.id)) && (
+            {tab === 'katakana' && learned.size > 0 && !DECKS.katakana.rows[0].kana.some(k => learned.has(k.id)) && (
               <Sensei mood="proud" line={unlockLine} compact />
             )}
-            <RowGrid rows={DECKS[deck].rows} learned={learned} byId={byId} next={next} results={results} nav={nav} />
+            <RowGrid rows={DECKS[tab].rows} learned={learned} byId={byId} next={nextKana} results={results} nav={nav} />
           </>
         )}
       </section>
@@ -268,15 +360,16 @@ export function Home({ nav, user }: { nav: Nav; user: UserDTO }) {
         <SectionHead title="The journey" sub="Five levels from zero to keigo (formal Japanese). Tap the Japanese for its meaning." />
         <ol className="journey">
           {JOURNEY.map((j, i) => {
-            const state = i === 0 ? (passed ? 'complete' : 'active') : i === 1 && passed ? 'next' : 'locked'
+            const state = i === 0 ? (passed ? 'complete' : 'active') : i === 1 && passed ? 'active' : 'locked'
             const modDone = (m: string) =>
               (m === 'Hiragana' && DECKS.hiragana.rows.every(r => r.kana.every(k => learned.has(k.id)))) ||
               (m === 'Katakana' && DECKS.katakana.rows.every(r => r.kana.every(k => learned.has(k.id)))) ||
-              (m === 'Graduation exam' && passed)
+              (m === 'Graduation exam' && passed) ||
+              BASIC_ROADMAP.some(r => r.label === m && r.unit && passedTests.has(`${r.unit}-test`))
             return (
               <li key={j.level} className={state}>
                 <span className="journey-dot" aria-hidden>
-                  {state === 'complete' ? <Check size={15} /> : state === 'active' ? <Sparkles size={14} /> : state === 'next' ? <ArrowRight size={14} /> : <Lock size={12} />}
+                  {state === 'complete' ? <Check size={15} /> : state === 'active' ? <Sparkles size={14} /> : <Lock size={12} />}
                 </span>
                 <div className="journey-body">
                   <div className="journey-head">
@@ -284,12 +377,11 @@ export function Home({ nav, user }: { nav: Nav; user: UserDTO }) {
                     <strong>{j.level}</strong>
                     {state === 'active' && <span className="pill">You are here</span>}
                     {state === 'complete' && <span className="pill pill-good">Complete</span>}
-                    {state === 'next' && <span className="pill">Next · coming soon</span>}
                   </div>
                   <div className="chips">
-                    {j.modules.map(m => <span key={m} className={`chip ${i === 0 && modDone(m) ? 'done' : ''}`}>{i === 0 && modDone(m) && <Check size={12} />}{m}</span>)}
+                    {j.modules.map(m => <span key={m} className={`chip ${modDone(m) ? 'done' : ''}`}>{modDone(m) && <Check size={12} />}{m}</span>)}
                   </div>
-                  {i > 0 && <p className="muted small">{j.taunt}</p>}
+                  {state === 'locked' && <p className="muted small">{j.taunt}</p>}
                 </div>
               </li>
             )
@@ -352,6 +444,81 @@ function RowGrid({ rows, learned, byId, next, results, nav }: {
           </div>
         </div>
       ))}
+    </div>
+  )
+}
+
+/** One unit's lessons as tiles, in order, with the unit test at the end. */
+function UnitLessons({ unit, learned, byId, next, results, passedTests, nav }: {
+  unit: Unit
+  learned: Set<string>
+  byId: Map<string, { state: number }>
+  next: BasicLesson | undefined
+  results: Map<string, LessonResultDTO>
+  passedTests: Set<string>
+  nav: Nav
+}) {
+  const learnedIn = unit.lessons.flatMap(l => l.items).filter(i => learned.has(i.id)).length
+  const total = unit.lessons.reduce((n, l) => n + l.items.length, 0)
+  const allDone = unitLessonsDone(unit, learned)
+  const test = results.get(unitTestId(unit))
+  const testPassed = passedTests.has(unitTestId(unit))
+  const prev = UNITS[UNITS.indexOf(unit) - 1]
+  const open = !prev || passedTests.has(unitTestId(prev))
+  return (
+    <div className="unit">
+      <div className="unit-head">
+        <span className="unit-jp"><Jp romaji={unit.romaji} meaning={unit.meaning}>{unit.jp}</Jp></span>
+        <div>
+          <h3 className="unit-title">Unit {unit.n}: {unit.title}</h3>
+          <p className="muted small">{unit.blurb}</p>
+        </div>
+        <span className="muted small tabular unit-count">{open ? `${learnedIn}/${total} learned` : <><Lock size={12} className="inline-icon" /> Pass the Unit {prev.n} test to open</>}</span>
+      </div>
+      <div className="rows">
+        {unit.lessons.map((l, i) => {
+          const learnedN = l.items.filter(x => learned.has(x.id)).length
+          const solid = l.items.filter(x => byId.get(x.id)?.state === State.Review).length
+          const done = learnedN === l.items.length
+          const locked = !done && !basicLessonUnlocked(l, learned, true, passedTests)
+          const res = results.get(l.id)
+          const perfect = (res?.best ?? 0) >= 1
+          const isNext = l === next
+          return (
+            <button
+              key={l.id}
+              className={`row-tile lesson-tile ${done ? 'done' : ''} ${isNext ? 'next' : ''}`}
+              disabled={locked}
+              style={{ '--i': i } as React.CSSProperties}
+              onClick={() => nav({ name: 'lesson', rowId: l.id })}
+              title={locked ? (open ? 'Finish the earlier lessons first. No skipping, hotshot.' : `Pass the Unit ${prev.n} test first.`) : l.intro}
+            >
+              {done && (
+                <span className={`score ${perfect ? 'perfect' : 'retry'}`}>
+                  {perfect ? <><Check size={11} /> 100%</> : <><RotateCcw size={11} /> {res ? pct(res.best) : 'retry'}</>}
+                </span>
+              )}
+              <span className="lesson-kind">{i + 1} · {KIND_LABEL[l.kind]}</span>
+              <span className="lesson-title">{l.title}</span>
+              <span className="row-meta">
+                {locked ? <><Lock size={12} /> Locked</> : isNext ? <><Sparkles size={12} /> Up next</> : done ? <>{solid}/{l.items.length} solid</> : <>{learnedN}/{l.items.length} learned</>}
+              </span>
+              {done && <Meter value={solid / l.items.length} label={`${l.title}: share solid`} />}
+            </button>
+          )
+        })}
+        <button
+          className={`row-tile lesson-tile test-tile ${testPassed ? 'done' : ''} ${allDone && !testPassed ? 'next' : ''}`}
+          disabled={!allDone}
+          onClick={() => nav({ name: 'review', unit: unit.id })}
+          title={allDone ? 'The unit test' : 'Finish every lesson in this unit first.'}
+        >
+          {test && <span className={`score ${testPassed ? 'perfect' : 'retry'}`}>{testPassed ? <Check size={11} /> : <RotateCcw size={11} />} {pct(test.best)}</span>}
+          <span className="lesson-kind">Test</span>
+          <span className="lesson-title"><GraduationCap size={16} className="inline-icon" /> Unit {unit.n} test</span>
+          <span className="row-meta">{!allDone ? <><Lock size={12} /> After all lessons</> : testPassed ? 'Passed' : `${pct(unit.test.pass)} to pass`}</span>
+        </button>
+      </div>
     </div>
   )
 }

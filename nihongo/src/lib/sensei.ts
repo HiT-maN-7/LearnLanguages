@@ -89,6 +89,31 @@ const LINES = {
     2: ['Basic hiragana: done. Katakana unlocked. Same sounds, pointier letters. You\'ll be fine. Probably.'],
     3: ['Katakana unlocked. It\'s hiragana that went to the gym and got angry. Same sounds. More corners.'],
   },
+  wrongSee: {
+    1: ['Not quite. The right version is below. Have a good look at it.', 'Close, but no. Check the breakdown below.'],
+    2: ['No. The correct one is below. Stare at it until it apologizes.', 'Wrong. Read the breakdown. Slowly. With your eyes open.', 'Nope. The right answer is below, looking smug.'],
+    3: ['WRONG. The correct sentence is below. Frame it. Hang it on your wall.', "No. The answer is below. I'd read it out to you but I'm too disappointed.", 'That sentence would get you deported. The real one is below.'],
+  },
+  basicUnlocked: {
+    1: ['Welcome to Basic! Now we use the kana you learned to build real words and sentences.'],
+    2: ['Basic level. You can read now, so I can finally teach you actual Japanese. Brace yourself.'],
+    3: ['Basic. The kana were the warm-up. This is where words start hurting.'],
+  },
+  unitTestIntro: {
+    1: ['The unit test: words, sentences and kanji from the whole unit. 80% to pass. You know this.'],
+    2: ["Unit test. Everything from this unit, no hints, no retries. 80% to pass. I'll be grading with a red pen."],
+    3: ['Unit test. 80% or I make you redo the greetings. All eight. Bowing included.'],
+  },
+  unitPass: {
+    1: ["Unit passed! That's a real step forward. On to the next one."],
+    2: ['Passed. Your Japanese is now slightly less embarrassing. Slightly.', 'Passed. I checked twice. Still passed. Annoying.'],
+    3: ['PASSED?! Fine. FINE. I apologize in advance to every Japanese person you will now talk to.'],
+  },
+  unitFail: {
+    1: ["Not quite there. Keep up your reviews and try again soon. You're close."],
+    2: ['Not a pass. Your reviews will drill the weak spots. Come back when they stop being weak.'],
+    3: ['Fail. Go back to your reviews. Bow to them. Apologize. Then retake this.'],
+  },
 } satisfies Record<string, Lines>
 
 export type LineKind = keyof typeof LINES
