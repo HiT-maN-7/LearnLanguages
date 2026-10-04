@@ -2,19 +2,26 @@ import { toRomaji } from '../../lib/romaji'
 import type { BasicItem, BasicLesson, Part, Sentence, Unit } from './types'
 import { UNIT1 } from './unit1'
 import { UNIT2 } from './unit2'
+import { UNIT3 } from './unit3'
 
 export type * from './types'
 
-export const UNITS: Unit[] = [UNIT1, UNIT2]
+export const UNITS: Unit[] = [UNIT1, UNIT2, UNIT3]
 export const BASIC_LESSONS: BasicLesson[] = UNITS.flatMap(u => u.lessons)
 
-/** The unit Sensei is writing next: shown as a locked teaser after the last real unit. */
-export const COMING_NEXT = {
-  title: 'Shopping & numbers',
-  blurb: 'これ / それ / あれ (this / that), prices, numbers up to 10,000, and asking for things in shops.',
-}
-/** Basic modules on the journey map: the real units, then what's planned. */
-export const BASIC_ROADMAP = [...UNITS.map(u => ({ label: `Unit ${u.n}: ${u.title}`, unit: u.id })), ...[COMING_NEXT.title, 'Time & past tense', 'Adjectives'].map(label => ({ label, unit: '' }))]
+/** Units still to be written, in order. The first one is teased on Home as "coming next". */
+export const PLANNED_UNITS = [
+  { title: 'Time & past tense', blurb: 'Telling the time, days of the week, and the past tense: ました and ませんでした.' },
+  { title: 'Adjectives', blurb: 'い and な adjectives: big, small, fun, quiet. Describing things and people, and saying what they are not.' },
+  { title: 'Existence & places', blurb: 'あります and います: what is where, and who is there.' },
+  { title: 'Likes & wants', blurb: 'すき, ほしい and ましょう: likes, wants and invitations.' },
+]
+export const COMING_NEXT = PLANNED_UNITS[0]
+/** Basic modules on the journey map: the real units, then the next two planned ones. */
+export const BASIC_ROADMAP = [
+  ...UNITS.map(u => ({ label: `Unit ${u.n}: ${u.title}`, unit: u.id })),
+  ...PLANNED_UNITS.slice(0, 2).map(p => ({ label: p.title, unit: '' })),
+]
 export const BASIC_ITEMS: BasicItem[] = BASIC_LESSONS.flatMap(l => l.items)
 
 const itemById = new Map(BASIC_ITEMS.map(i => [i.id, i]))

@@ -5,8 +5,23 @@ import type { BasicLesson, GrammarPoint, KanjiItem, LessonKind, Part, Sentence, 
 
 export type W = { id: string; kana: string; meaning: string; note: string; written?: string; tts?: string; romaji?: string; alt?: string[]; cue?: string }
 
+/**
+ * Spellings people actually type for a word, besides the canonical one: unmarked long u / o
+ * ("sanjuyon" for sanjuuyon, "arigato") and Hepburn's m before b / p / m ("sambyaku").
+ * Long a / i / e stay strict: いいえ "iie" is not いえ "ie" (house).
+ */
+export function lenient(romaji: string): string[] {
+  const short = romaji.replace(/uu/g, 'u').replace(/o[ou]/g, 'o')
+  const m = romaji.replace(/n(?=[bpm])/g, 'm')
+  return [...new Set([short, m, short.replace(/n(?=[bpm])/g, 'm')])].filter(r => r !== romaji)
+}
+
 export const words = (lesson: string, group: WordGroup, ws: W[]): Word[] =>
-  ws.map(w => ({ ...w, id: `w:${w.id}`, type: 'word', romaji: w.romaji ?? toRomaji(w.kana), group, lesson }))
+  ws.map(w => {
+    const romaji = w.romaji ?? toRomaji(w.kana)
+    const alt = [...new Set([...(w.alt ?? []), ...lenient(romaji)])]
+    return { ...w, id: `w:${w.id}`, type: 'word', romaji, group, lesson, ...(alt.length ? { alt } : {}) }
+  })
 
 /**
  * Sentence part shorthand: [kana, gloss, written?, romaji?, alt?].

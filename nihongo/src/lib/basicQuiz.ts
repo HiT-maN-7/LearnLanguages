@@ -60,7 +60,9 @@ function pools<T extends BasicItem>(all: T[], answer: T, learned: Set<string>, p
   ]
 }
 
-const wordClash = (a: Word, b: Word) => a.kana === b.kana || a.meaning === b.meaning
+/** "what (before です)" and "what", "that (near you)" and "that … (near you)" are the same answer. */
+const core = (meaning: string) => meaning.replace(/\(.*?\)/g, '').replace(/…/g, '').replace(/\s+/g, ' ').trim().toLowerCase()
+const wordClash = (a: Word, b: Word) => a.kana === b.kana || core(a.meaning) === core(b.meaning)
 
 /** Words that could be slipped into almost any sentence without making it wrong. */
 const NEVER_DECOY = new Set(['わたし', 'あなた', ...WORDS.filter(w => w.group === 'time').map(w => w.kana)])

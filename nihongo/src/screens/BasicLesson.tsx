@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight, Check, FastForward, Play, Square } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Rich, SentenceView } from '../components/basic'
+import { lenient } from '../data/basic/build'
 import { TracePad } from '../components/TracePad'
 import { Furigana, Glyph, Segmented, Sensei, SpeakButton } from '../components/ui'
 import { basicItem, basicLesson, itemAudio, KIND_LABEL, sentenceKana, unitOf, type BasicItem, type BasicLesson, type KanjiItem, type Sentence, type Word } from '../data/basic'
@@ -127,6 +128,10 @@ function Voices({ text }: { text: string }) {
   )
 }
 
+/** A number's genuine second readings (よん / し), not the spelling variants we merely accept when typing. */
+const otherReadings = (w: Word) =>
+  w.group === 'number' ? (w.alt ?? []).filter(a => !lenient(w.romaji).includes(a) && !/^(si|sichi)$/.test(a)) : []
+
 function WordCard({ w, font, setFont }: { w: Word; font: KanaFont; setFont: (f: KanaFont) => void }) {
   return (
     <div className="lesson-grid lesson-grid-word">
@@ -134,7 +139,7 @@ function WordCard({ w, font, setFont }: { w: Word; font: KanaFont; setFont: (f: 
         <Glyph text={w.kana} font={font} className="glyph-word" />
         <div className="glyph-meta">
           <span className="romaji-pill">{w.romaji}</span>
-          {w.alt && w.group === 'number' && <span className="muted small">also read {w.alt.filter(a => !/si|sichi/.test(a)).join(', ')}</span>}
+          {otherReadings(w).length > 0 && <span className="muted small">also read {otherReadings(w).join(', ')}</span>}
           <span className="glyph-meaning">{w.meaning}</span>
         </div>
         <Voices text={w.kana} />

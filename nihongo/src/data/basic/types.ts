@@ -5,7 +5,7 @@
  */
 
 /** Words of the same group are used as each other's wrong answers (greetings vs greetings). */
-export type WordGroup = 'greeting' | 'person' | 'number' | 'country' | 'answer' | 'phrase' | 'food' | 'verb' | 'place' | 'time' | 'thing'
+export type WordGroup = 'greeting' | 'person' | 'number' | 'country' | 'answer' | 'phrase' | 'food' | 'verb' | 'place' | 'time' | 'thing' | 'pointer' | 'shop'
 
 export interface Word {
   /** "w:watashi". Romaji-based so homophones (さん "Mr." / さん "three") get separate cards. */
