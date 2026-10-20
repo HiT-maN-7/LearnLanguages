@@ -2,7 +2,7 @@ import { ArrowRight, BookOpen, Check, Clock, Flame, GraduationCap, Lock, Repeat,
 import { useEffect, useMemo } from 'react'
 import { State } from 'ts-fsrs'
 import { formatWait, InfoTip, Jp, Meter, ProgressRing, SectionHead, Segmented, Sensei, StatTile, useNow } from '../components/ui'
-import { BASIC_ITEMS, BASIC_ROADMAP, basicLessonUnlocked, COMING_NEXT, KIND_LABEL, nextBasicLesson, unitLessonsDone, UNITS, unitTestId, type BasicLesson, type Unit } from '../data/basic'
+import { BASIC_ITEMS, BASIC_ROADMAP, basicLessonUnlocked, COMING_NEXT, KIND_LABEL, PLANNED_UNITS, nextBasicLesson, unitLessonsDone, UNITS, unitTestId, type BasicLesson, type Unit } from '../data/basic'
 import { ALL_LESSONS, lessonOfCard } from '../data/items'
 import { ALL_KANA, beginnerComplete, DECKS, GROUP_LABELS, isRowUnlocked, katakanaUnlocked, nextRow, type KanaRow, type RowGroup } from '../data/kana'
 import { api, invalidate, useData } from '../lib/api'
@@ -17,7 +17,7 @@ export const DAILY_LESSONS = 2
 const JOURNEY = [
   { level: 'Beginner', jp: '入門', romaji: 'nyūmon', meaning: 'entry, introduction', modules: ['Hiragana', 'Katakana', 'Graduation exam'], taunt: 'Where everyone starts. Some people stay here forever.' },
   { level: 'Basic', jp: '初級', romaji: 'shokyū', meaning: 'basic level', modules: BASIC_ROADMAP.map(m => m.label), taunt: 'Real words, real sentences, first kanji. Unlocks after the graduation exam.' },
-  { level: 'Intermediate', jp: '中級', romaji: 'chūkyū', meaning: 'intermediate level', modules: ['Verb forms', 'Te-form', 'Casual speech', 'Kanji 300+'], taunt: 'Romaji gets taken away here. Start crying now to save time.' },
+  { level: 'Intermediate', jp: '中級', romaji: 'chūkyū', meaning: 'intermediate level', modules: ['Plain (casual) forms', 'Casual speech', 'More verb forms', 'Kanji 300+'], taunt: 'Romaji gets taken away here. Start crying now to save time.' },
   { level: 'Conversational', jp: '会話', romaji: 'kaiwa', meaning: 'conversation', modules: ['Shadowing', 'Pitch accent', 'AI role-play'], taunt: 'A grumpy konbini clerk is waiting to judge you.' },
   { level: 'Expert', jp: '上級', romaji: 'jōkyū', meaning: 'advanced level', modules: ['Keigo', 'Slang', 'Kansai-ben', 'News'], taunt: 'Sensei gets more polite as you improve here. It\'s terrifying.' },
 ]
@@ -86,9 +86,13 @@ export function Home({ nav, user }: { nav: Nav; user: UserDTO }) {
   const showWelcome = !settings.welcomeDismissed && learned.size === 0
   // The ring tracks the current level: kana in Beginner, Basic items afterwards.
   const basicLearned = BASIC_ITEMS.filter(i => learned.has(i.id)).length
+  // Basic is still being written, so the label says how far through the whole plan you are: 100% of what exists isn't "done".
   const ring = passed
-    ? { value: basicLearned, total: BASIC_ITEMS.length, label: passedTests.size === UNITS.length ? `Unit ${UNITS.length} complete` : 'Basic phase' }
+    ? { value: basicLearned, total: BASIC_ITEMS.length, label: `Basic · ${passedTests.size} of ${UNITS.length + PLANNED_UNITS.length} units passed` }
     : { value: ALL_KANA.filter(k => learned.has(k.id)).length, total: ALL_KANA.length, label: 'Beginner phase' }
+  const ringPct = pct(ring.value / ring.total)
+  // Basic is finished when every unit is written and every unit test is passed.
+  const basicDone = passed && !COMING_NEXT && UNITS.every(u => passedTests.has(unitTestId(u)))
 
   // Today's plan: reviews → one new lesson → polish → (optional) practice.
   type Step = { key: string; state: 'todo' | 'done' | 'wait'; title: string; desc: string; action?: () => void; actionLabel?: string }
@@ -132,7 +136,7 @@ export function Home({ nav, user }: { nav: Nav; user: UserDTO }) {
       key: 'lesson',
       state: 'done',
       title: passed ? 'All lessons done' : 'Next lesson locked',
-      desc: passed ? `Unit ${UNITS.length + 1} is being written. Keep your reviews going so nothing slips.` : 'Finish the current script first.',
+      desc: !passed ? 'Finish the current script first.' : COMING_NEXT ? `Unit ${UNITS.length + 1} is being written. Keep your reviews going so nothing slips.` : 'Every Basic unit is done. Intermediate is being written; keep your reviews going so nothing slips.',
     },
     ...(polish ? [{
       key: 'polish',
@@ -208,7 +212,7 @@ export function Home({ nav, user }: { nav: Nav; user: UserDTO }) {
         </div>
         <div className="hero-side">
           <ProgressRing value={ring.value} total={ring.total} size={132}>
-            <span className="ring-value">{pct(ring.value / ring.total)}</span>
+            <span className={`ring-value ${ringPct.length > 3 ? 'ring-value-long' : ''}`}>{ringPct}</span>
             <span className="ring-total">{ring.value} of {ring.total}</span>
           </ProgressRing>
           <span className="muted small">{ring.label}</span>
@@ -324,8 +328,17 @@ export function Home({ nav, user }: { nav: Nav; user: UserDTO }) {
               <div className="card pad locked-note">
                 <Lock size={20} />
                 <div>
-                  <strong>Unit {UNITS.length + 1}: {COMING_NEXT.title} (coming next)</strong>
-                  <p className="muted small">{COMING_NEXT.blurb} Sensei is writing it. Slowly. Out of spite.</p>
+                  {COMING_NEXT ? (
+                    <>
+                      <strong>Unit {UNITS.length + 1}: {COMING_NEXT.title} (coming next)</strong>
+                      <p className="muted small">{COMING_NEXT.blurb} Sensei is writing it. Slowly. Out of spite.</p>
+                    </>
+                  ) : (
+                    <>
+                      <strong>That's all of Basic. Next level: Intermediate (<Jp romaji="chūkyū" meaning="intermediate level">中級</Jp>)</strong>
+                      <p className="muted small">Plain (casual) forms, casual speech and more kanji. Sensei is writing it. Keep your Basic reviews going until then.</p>
+                    </>
+                  )}
                 </div>
               </div>
             </>
@@ -360,7 +373,9 @@ export function Home({ nav, user }: { nav: Nav; user: UserDTO }) {
         <SectionHead title="The journey" sub="Five levels from zero to keigo (formal Japanese). Tap the Japanese for its meaning." />
         <ol className="journey">
           {JOURNEY.map((j, i) => {
-            const state = i === 0 ? (passed ? 'complete' : 'active') : i === 1 && passed ? 'active' : 'locked'
+            const state = i === 0 ? (passed ? 'complete' : 'active')
+              : i === 1 ? (basicDone ? 'complete' : passed ? 'active' : 'locked')
+              : i === 2 && basicDone ? 'next' : 'locked'
             const modDone = (m: string) =>
               (m === 'Hiragana' && DECKS.hiragana.rows.every(r => r.kana.every(k => learned.has(k.id)))) ||
               (m === 'Katakana' && DECKS.katakana.rows.every(r => r.kana.every(k => learned.has(k.id)))) ||
@@ -369,7 +384,7 @@ export function Home({ nav, user }: { nav: Nav; user: UserDTO }) {
             return (
               <li key={j.level} className={state}>
                 <span className="journey-dot" aria-hidden>
-                  {state === 'complete' ? <Check size={15} /> : state === 'active' ? <Sparkles size={14} /> : <Lock size={12} />}
+                  {state === 'complete' ? <Check size={15} /> : state === 'active' ? <Sparkles size={14} /> : state === 'next' ? <ArrowRight size={14} /> : <Lock size={12} />}
                 </span>
                 <div className="journey-body">
                   <div className="journey-head">
@@ -377,11 +392,12 @@ export function Home({ nav, user }: { nav: Nav; user: UserDTO }) {
                     <strong>{j.level}</strong>
                     {state === 'active' && <span className="pill">You are here</span>}
                     {state === 'complete' && <span className="pill pill-good">Complete</span>}
+                    {state === 'next' && <span className="pill">Next · being written</span>}
                   </div>
                   <div className="chips">
                     {j.modules.map(m => <span key={m} className={`chip ${modDone(m) ? 'done' : ''}`}>{modDone(m) && <Check size={12} />}{m}</span>)}
                   </div>
-                  {state === 'locked' && <p className="muted small">{j.taunt}</p>}
+                  {(state === 'locked' || state === 'next') && <p className="muted small">{j.taunt}</p>}
                 </div>
               </li>
             )

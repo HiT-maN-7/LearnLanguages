@@ -85,7 +85,7 @@ export function BasicLessonScreen({ lessonId, nav }: { lessonId: string; nav: Na
         )}
       </div>
 
-      <Sensei mood="smug" line={last ? doneLine : lesson.intro} compact />
+      <Sensei mood="smug" line={last ? doneLine : <Rich text={lesson.intro} />} compact />
 
       <div className="steps" role="tablist" aria-label="Steps in this lesson">
         {steps.map((s, j) => {
@@ -239,6 +239,9 @@ function KanjiCard({ k, font, setFont }: { k: KanjiItem; font: KanaFont; setFont
 }
 
 const DIALOGUE_VOICES: RecordedVoice[] = ['keita', 'nanami']
+/** Recurring characters keep their voice in every unit, whoever speaks first. */
+const CHARACTER_VOICES: Record<string, RecordedVoice> = { Tanaka: 'keita', Maria: 'nanami', Clerk: 'keita', Teacher: 'keita' }
+const voiceFor = (who: string, speakers: string[]) => CHARACTER_VOICES[who] ?? DIALOGUE_VOICES[speakers.indexOf(who) % 2]
 
 function GrammarCard({ lesson }: { lesson: BasicLesson }) {
   const g = lesson.grammar!
@@ -258,7 +261,7 @@ function GrammarCard({ lesson }: { lesson: BasicLesson }) {
       if (stop.current) break
       setPlaying(n)
       const item = basicItem(id)!
-      await speak(itemAudio(item)[0], { voice: DIALOGUE_VOICES[speakers.indexOf(who) % 2] })
+      await speak(itemAudio(item)[0], { voice: voiceFor(who, speakers) })
       await new Promise(r => setTimeout(r, 350))
     }
     setPlaying(null)

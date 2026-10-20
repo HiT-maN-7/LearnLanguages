@@ -536,9 +536,11 @@ input[type='range'] { padding: 0; accent-color: var(--accent); border: none; bac
 .ring svg { position: absolute; inset: 0; }
 .ring-track { stroke: var(--accent-track); }
 .ring-fill { stroke: var(--accent); transition: stroke-dashoffset 1s var(--ease); }
-.ring-center { display: flex; flex-direction: column; align-items: center; line-height: 1; }
+.ring-center { display: flex; flex-direction: column; align-items: center; line-height: 1; max-width: calc(100% - 30px); text-align: center; }
 .ring-value { font-size: 2.6rem; font-weight: 650; letter-spacing: -0.03em; }
-.ring-total { font-size: 0.82rem; color: var(--muted); margin-top: 0.3rem; }
+/* "100%" is a digit wider than "87%": shrink it so it stays inside the ring instead of touching the stroke. */
+.ring-value-long { font-size: 2.05rem; }
+.ring-total { font-size: 0.82rem; color: var(--muted); margin-top: 0.3rem; white-space: nowrap; }
 
 .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
 .tiles-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1324,6 +1326,8 @@ input[type='range'] { padding: 0; accent-color: var(--accent); border: none; bac
   .hero-side .ring { width: 96px !important; height: 96px !important; }
   .hero-side .ring svg { width: 96px; height: 96px; }
   .ring-value { font-size: 1.8rem; }
+  .ring-value-long { font-size: 1.4rem; }
+  .ring-total { font-size: 0.66rem; }
   .hero-cta .btn { flex: 1 1 auto; }
   .tile { padding: 0.85rem 0.9rem; }
   .tile-value { font-size: 1.55rem; }

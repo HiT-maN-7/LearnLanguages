@@ -25,7 +25,7 @@ export function Rich({ text }: { text: string }) {
  */
 export function SentenceView({ s, blank, bare = false, size = 'md' }: { s: Sentence; blank?: number; bare?: boolean; size?: 'md' | 'lg' }) {
   const last = s.parts.length - 1
-  const endsWithPunct = /[。？]$/.test(s.parts[last].jp)
+  const endsWithPunct = /[。？…]$/.test(s.parts[last].jp)
   return (
     <div className={`sent sent-${size} ${bare ? 'sent-bare' : ''}`} aria-label={bare ? undefined : `${sentenceKana(s)}: ${s.en}`}>
       {s.parts.map((p, i) => (

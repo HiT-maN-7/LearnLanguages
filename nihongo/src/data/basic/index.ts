@@ -3,20 +3,21 @@ import type { BasicItem, BasicLesson, Part, Sentence, Unit } from './types'
 import { UNIT1 } from './unit1'
 import { UNIT2 } from './unit2'
 import { UNIT3 } from './unit3'
+import { UNIT4 } from './unit4'
+import { UNIT5 } from './unit5'
+import { UNIT6 } from './unit6'
+import { UNIT7 } from './unit7'
+import { UNIT8 } from './unit8'
 
 export type * from './types'
 
-export const UNITS: Unit[] = [UNIT1, UNIT2, UNIT3]
+export const UNITS: Unit[] = [UNIT1, UNIT2, UNIT3, UNIT4, UNIT5, UNIT6, UNIT7, UNIT8]
 export const BASIC_LESSONS: BasicLesson[] = UNITS.flatMap(u => u.lessons)
 
 /** Units still to be written, in order. The first one is teased on Home as "coming next". */
-export const PLANNED_UNITS = [
-  { title: 'Time & past tense', blurb: 'Telling the time, days of the week, and the past tense: ました and ませんでした.' },
-  { title: 'Adjectives', blurb: 'い and な adjectives: big, small, fun, quiet. Describing things and people, and saying what they are not.' },
-  { title: 'Existence & places', blurb: 'あります and います: what is where, and who is there.' },
-  { title: 'Likes & wants', blurb: 'すき, ほしい and ましょう: likes, wants and invitations.' },
-]
-export const COMING_NEXT = PLANNED_UNITS[0]
+// All of Basic (N5) is written. Add entries here to tease the next unit on Home.
+export const PLANNED_UNITS: { title: string; blurb: string }[] = []
+export const COMING_NEXT: { title: string; blurb: string } | undefined = PLANNED_UNITS[0]
 /** Basic modules on the journey map: the real units, then the next two planned ones. */
 export const BASIC_ROADMAP = [
   ...UNITS.map(u => ({ label: `Unit ${u.n}: ${u.title}`, unit: u.id })),
@@ -42,13 +43,14 @@ const PUNCT = /[、。？]/g
 /** Kana text with final punctuation: the audio key, and what quizzes compare against. */
 export function sentenceKana(s: Sentence): string {
   const t = s.parts.map(p => p.jp).join('')
-  return /[。？]$/.test(t) ? t : t + (s.end ?? '。')
+  return /[。？…]$/.test(t) ? t : t + (s.end ?? '。')
 }
 
 /** What the voice reads: kanji where it helps the pitch, and a real question mark for questions. */
 export function sentenceTts(s: Sentence): string {
   const t = s.parts.map(p => p.written ?? p.jp).join('')
-  if (/[。？]$/.test(t)) return t
+  if (/[。？…]$/.test(t)) return t
+  if (s.end === '…') return t + '…'
   return s.end === '？' || s.parts.at(-1)?.jp === 'か' ? t + '？' : t + '。'
 }
 
@@ -57,7 +59,7 @@ export function partRomaji(p: Part): string {
   return p.jp.endsWith('、') ? r + ',' : p.jp.endsWith('。') ? r + '.' : r
 }
 
-export const sentenceRomaji = (s: Sentence) => s.parts.map(partRomaji).join(' ') + (s.end === '？' ? '?' : '')
+export const sentenceRomaji = (s: Sentence) => s.parts.map(partRomaji).join(' ') + (s.end === '？' ? '?' : s.end === '…' ? '…' : '')
 
 /** Tiles for the sentence builder: each part without its trailing comma. */
 export const tileText = (p: Part) => p.jp.replace(/[、。]$/, '')
@@ -97,7 +99,7 @@ export function itemRomaji(i: BasicItem): string {
 }
 
 /** Particles taught so far: a particle counts once its lesson has been started. */
-export const PARTICLE_LESSON: Record<string, string> = { は: 'u1-wa', か: 'u1-ka', の: 'u1-no', を: 'u2-wo', に: 'u2-ni', へ: 'u2-ni', で: 'u2-de' }
+export const PARTICLE_LESSON: Record<string, string> = { は: 'u1-wa', か: 'u1-ka', の: 'u1-no', を: 'u2-wo', に: 'u2-ni', へ: 'u2-ni', で: 'u2-de', から: 'u4-kara', まで: 'u4-kara', が: 'u6-aru', と: 'u7-to' }
 export function knownParticles(learned: Set<string>): string[] {
   return Object.entries(PARTICLE_LESSON)
     .filter(([, lesson]) => basicLesson(lesson)!.items.some(i => learned.has(i.id)))

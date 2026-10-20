@@ -9,6 +9,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "audio": "tsx scripts/audio.ts",
+    "check": "tsx scripts/check.ts",
     "setup": "npm install && node scripts/setup.mjs",
     "engines:install": "node scripts/engines.mjs"
   },

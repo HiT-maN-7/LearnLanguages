@@ -84,7 +84,7 @@ export function formatWait(msLeft: number): string {
   return `${d} day${d === 1 ? '' : 's'}`
 }
 
-export function Sensei({ mood, line, compact = false }: { mood: Mood; line: string; compact?: boolean }) {
+export function Sensei({ mood, line, compact = false }: { mood: Mood; line: ReactNode; compact?: boolean }) {
   return (
     <div className={`sensei sensei-${mood} ${compact ? 'sensei-compact' : ''}`}>
       <Hanko char="師" size={compact ? 'sm' : 'md'} />

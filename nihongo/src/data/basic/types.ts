@@ -5,7 +5,7 @@
  */
 
 /** Words of the same group are used as each other's wrong answers (greetings vs greetings). */
-export type WordGroup = 'greeting' | 'person' | 'number' | 'country' | 'answer' | 'phrase' | 'food' | 'verb' | 'place' | 'time' | 'thing' | 'pointer' | 'shop'
+export type WordGroup = 'greeting' | 'person' | 'number' | 'country' | 'answer' | 'phrase' | 'food' | 'verb' | 'place' | 'time' | 'thing' | 'pointer' | 'shop' | 'clock' | 'day' | 'adjective' | 'degree' | 'position' | 'furniture' | 'animal' | 'question' | 'family' | 'counter' | 'hobby' | 'feeling' | 'teform'
 
 export interface Word {
   /** "w:watashi". Romaji-based so homophones (さん "Mr." / さん "three") get separate cards. */
@@ -51,8 +51,8 @@ export interface Sentence {
   lesson: string
   /** Other correct word orders, as indexes into parts. */
   orders?: number[][]
-  /** Final punctuation when it isn't 。 */
-  end?: '？'
+  /** Final punctuation when it isn't 。: a question without か, or a sentence that trails off (ちょっと…). */
+  end?: '？' | '…'
 }
 
 export interface KanjiWord {

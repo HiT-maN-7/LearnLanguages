@@ -1,5 +1,6 @@
 import react from '@vitejs/plugin-react'
-import { createReadStream, existsSync } from 'node:fs'
+import { existsSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { extname, resolve } from 'node:path'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
@@ -46,8 +47,18 @@ function audioFiles(req: IncomingMessage, res: ServerResponse, next: () => void)
   const file = resolve(AUDIO_DIR, '.' + rel)
   const type = AUDIO_TYPES[extname(file)]
   if (!type || !file.startsWith(AUDIO_DIR) || !existsSync(file)) return next()
-  res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-cache' })
-  createReadStream(file).pipe(res)
+  // Read whole (clips are small) and catch errors: on Windows a read can fail while another process
+  // has the file open, and an unhandled stream error would take down the whole dev server.
+  readFile(file).then(
+    data => {
+      res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-cache' })
+      res.end(data)
+    },
+    () => {
+      res.writeHead(503, { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' })
+      res.end('audio file busy, try again')
+    },
+  )
 }
 
 // https://vite.dev/config/

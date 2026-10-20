@@ -175,6 +175,8 @@ const loadRecorded = (url: string) =>
 async function speakRecorded(text: string, slow: boolean, voice?: RecordedVoice): Promise<Outcome | null> {
   if (!(await recordedKeys()).has(text)) return null
   const v = voice ?? pickVoice()
+  // Lets browser tests check which voice spoke (e.g. dialogue characters). Stripped from production builds.
+  if (import.meta.env.DEV) ((window as unknown as { __voiceLog?: string[] }).__voiceLog ??= []).push(`${v}:${text}`)
   let buf: AudioBuffer
   try {
     buf = await loadRecorded(recordedUrl(text, v, slow))

@@ -65,13 +65,13 @@ const core = (meaning: string) => meaning.replace(/\(.*?\)/g, '').replace(/…/g
 const wordClash = (a: Word, b: Word) => a.kana === b.kana || core(a.meaning) === core(b.meaning)
 
 /** Words that could be slipped into almost any sentence without making it wrong. */
-const NEVER_DECOY = new Set(['わたし', 'あなた', ...WORDS.filter(w => w.group === 'time').map(w => w.kana)])
+const NEVER_DECOY = new Set(['わたし', 'あなた', 'でも', ...WORDS.filter(w => w.group === 'time' || w.group === 'degree').map(w => w.kana)])
 
 /**
  * Particles that would sound acceptable in another particle's slot, so they can't be the "wrong" option:
  * "コーヒーは のみます" (contrast) is fine Japanese, so は is never the wrong answer for a を blank.
  */
-const PARTICLE_NOT_WRONG: Record<string, string[]> = { を: ['は', 'か'], に: ['は', 'か'], へ: ['は', 'か'], で: ['は', 'か'], の: ['は'] }
+const PARTICLE_NOT_WRONG: Record<string, string[]> = { は: ['が'], が: ['は', 'か'], を: ['は', 'か'], に: ['は', 'か'], へ: ['は', 'か'], で: ['は', 'か'], の: ['は'], から: ['は', 'か'], まで: ['は', 'か'], と: ['は', 'か'] }
 
 /** Known particles that are definitely wrong in this slot. */
 const wrongParticles = (p: Part, known: string[]) => {
