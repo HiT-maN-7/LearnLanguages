@@ -12,6 +12,7 @@ const TOC = [
   { id: 'marks', title: 'Special marks' },
   { id: 'exam', title: 'Graduation exam' },
   { id: 'basic', title: 'Basic level' },
+  { id: 'intermediate', title: 'Intermediate level' },
   { id: 'glossary', title: 'Japanese in this app' },
 ]
 
@@ -160,6 +161,19 @@ export function Guide({ nav, section }: { nav: Nav; section?: string }) {
           <li><strong>How is this read?</strong> See a word in kanji, pick its reading.</li>
         </ul>
         <p className="muted small">Particles are highlighted in red in every sentence breakdown. One trap: the particle は is pronounced "wa".</p>
+      </section>
+
+      <section id="intermediate" className="card pad guide-section">
+        <h2>Intermediate level</h2>
+        <p>Opens after the last Basic unit test (Unit 8). It works exactly like Basic: units of vocabulary, grammar and kanji lessons, the same question types, and a unit test at the end of each unit (80% to pass). Everything goes into the same review queue.</p>
+        <p>What changes is the Japanese. Basic taught the polite <Jp romaji="desu / masu" meaning="the polite verb endings">です / ます</Jp> forms; Intermediate adds the <strong>plain forms</strong> that friends, books and most grammar are built on, then casual speech, permission and rules, experiences, comparisons, reasons, ability, and giving and receiving. Roughly JLPT N4.</p>
+        <h3 className="h-sub">Reading changes from here</h3>
+        <ul className="guide-list">
+          <li><strong>Sentences use kanji.</strong> They are written the way Japanese is really written, with the reading in small kana on top of every kanji.</li>
+          <li><strong>Readings fade as you learn.</strong> Once a kanji's card is solid in your reviews, its reading hides until you tap or hover it. Kanji you haven't learned always keep their reading.</li>
+          <li><strong>Romaji waits behind a tap.</strong> You read kana fluently by now; romaji only slows you down. Tap any blurred romaji to see it, or use the eye button in a lesson or quiz to show it all for a moment.</li>
+          <li>Prefer the old way? <strong>Settings → Reading</strong> has Romaji (Auto / Show / Tap to reveal / Hide) and Sentences (Auto / Kana only / Kanji + readings).</li>
+        </ul>
       </section>
 
       <section id="glossary" className="card pad guide-section">

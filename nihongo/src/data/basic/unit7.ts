@@ -174,6 +174,7 @@ const invitation = lesson('u7-plans', 'grammar', 'Put it together: are you free 
 
 export const UNIT7: Unit = {
   id: 'u7',
+  level: 'basic',
   n: 7,
   title: 'Likes & wants',
   canDo: 'say what you like, want and want to do, and invite people out',

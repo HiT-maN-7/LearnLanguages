@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from 'react'
 import { partRomaji, sentenceKana, type BasicItem, type Sentence, type Word } from '../data/basic'
+import { JpText, Romaji } from './reading'
 import { Furigana, Jp, SpeakButton } from './ui'
 
 /**
@@ -30,8 +31,8 @@ export function SentenceView({ s, blank, bare = false, size = 'md' }: { s: Sente
     <div className={`sent sent-${size} ${bare ? 'sent-bare' : ''}`} aria-label={bare ? undefined : `${sentenceKana(s)}: ${s.en}`}>
       {s.parts.map((p, i) => (
         <span key={i} className={`sent-part ${p.particle ? 'particle' : ''} ${i === blank ? 'blank' : ''}`}>
-          <span className="sent-jp" lang="ja">{i === blank ? '?' : p.jp}{i === last && !endsWithPunct ? s.end ?? '。' : ''}</span>
-          {!bare && i !== blank && <span className="sent-romaji">{partRomaji(p)}</span>}
+          <span className="sent-jp" lang="ja">{i === blank ? '?' : <JpText jp={p.jp} written={p.written} />}{i === last && !endsWithPunct ? s.end ?? '。' : ''}</span>
+          {!bare && i !== blank && <Romaji className="sent-romaji">{partRomaji(p)}</Romaji>}
           {!bare && i !== blank && <span className="sent-gloss">{p.gloss}</span>}
         </span>
       ))}
@@ -45,7 +46,7 @@ export function WordLine({ w, speak = true }: { w: Word; speak?: boolean }) {
     <div className="word-line">
       <span className="word-line-jp" lang="ja">{w.written ? <Furigana kanji={w.written} reading={w.kana} /> : w.kana}</span>
       <span className="word-line-meta">
-        <strong>{w.romaji}</strong>
+        <Romaji className="word-line-romaji">{w.romaji}</Romaji>
         <span className="muted">{w.meaning}</span>
       </span>
       {speak && <SpeakButton text={w.kana} size="sm" showSlow label="Play word" />}

@@ -1160,6 +1160,19 @@ input[type='range'] { padding: 0; accent-color: var(--accent); border: none; bac
 }
 .jp:hover::after, .jp:focus::after { opacity: 1; }
 .furigana { ruby-position: over; }
+/* Reading settings: romaji behind a tap, and furigana over well-known kanji behind a tap. */
+.reveal { cursor: pointer; border-radius: 3px; transition: filter 0.15s; }
+.reveal:not(:hover):not(:focus) { filter: blur(4px); user-select: none; }
+.reveal:focus { outline: none; }
+.furigana.known { cursor: pointer; }
+.furigana.known rt { opacity: 0; transition: opacity 0.15s; }
+.furigana.known:hover rt, .furigana.known:focus rt, .tile:hover .furigana.known rt { opacity: 1; }
+.furigana.known:focus { outline: none; }
+.sent-jp .furigana rt { font-size: 0.45em; }
+.romaji-toggle { white-space: nowrap; }
+.word-line-romaji { font-weight: 700; }
+.jp-tap rt { filter: blur(3px); transition: filter 0.15s; }
+.jp-tap:hover rt, .jp-tap:focus rt { filter: none; }
 
 .infotip { position: relative; display: inline-flex; vertical-align: middle; margin-left: 0.3rem; }
 .infotip-btn { display: inline-grid; place-items: center; width: 22px; height: 22px; padding: 0; border: none; background: none; color: var(--muted); border-radius: 50%; }

@@ -1,9 +1,11 @@
 import { Delete, RotateCcw } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { tileWritten } from '../data/basic'
 import { builtCorrectly, checkWordTyped, questionAudio, type BasicQuestion } from '../lib/basicQuiz'
 import type { KanaFont } from '../lib/settings'
 import { speak } from '../lib/speech'
 import { SentenceView } from './basic'
+import { JpText } from './reading'
 import { Glyph, SpeakButton } from './ui'
 
 export interface AnswerResult {
@@ -28,6 +30,8 @@ export function BasicQuiz({ q, revealed, correct, chosen, font, onAnswer }: {
   const audio = questionAudio(q)
   const tiles = q.tiles ?? []
   const tileById = new Map(tiles.map(t => [t.id, t]))
+  const written = item.type === 'sentence' ? tileWritten(item) : new Map<string, string>()
+  const tileFace = (text: string) => <JpText jp={text} written={written.get(text)} inButton />
 
   const choose = (id: string) => {
     if (revealed) return
@@ -111,15 +115,15 @@ export function BasicQuiz({ q, revealed, correct, chosen, font, onAnswer }: {
           <div className={`build-line ${revealed ? (correct ? 'right' : 'wrong') : ''}`} aria-label="Your sentence">
             {placed.length === 0 && <span className="muted small">Tap the blocks below in order</span>}
             {placed.map(id => (
-              <button key={id} type="button" className="tile placed" lang="ja" disabled={revealed} onClick={() => setPlaced(p => p.filter(x => x !== id))}>
-                {tileById.get(id)!.text}
+              <button key={id} type="button" className="tile placed" lang="ja" data-text={tileById.get(id)!.text} disabled={revealed} onClick={() => setPlaced(p => p.filter(x => x !== id))}>
+                {tileFace(tileById.get(id)!.text)}
               </button>
             ))}
           </div>
           <div className="build-bank">
             {tiles.map(t => (
-              <button key={t.id} type="button" className="tile" lang="ja" disabled={revealed || placed.includes(t.id)} onClick={() => setPlaced(p => [...p, t.id])}>
-                {t.text}
+              <button key={t.id} type="button" className="tile" lang="ja" data-text={t.text} disabled={revealed || placed.includes(t.id)} onClick={() => setPlaced(p => [...p, t.id])}>
+                {tileFace(t.text)}
               </button>
             ))}
           </div>

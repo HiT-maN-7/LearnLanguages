@@ -283,6 +283,35 @@ export function Settings({ user }: { user: UserDTO }) {
       </section>
 
       <section className="card pad">
+        <SectionHead title="Reading" sub="How Japanese is shown in lessons and quizzes. Auto follows your level: Basic keeps kana and romaji; from Intermediate, sentences use kanji with readings on top and romaji waits behind a tap." />
+        <div className="field-row">
+          <div className="field">
+            <span>Romaji</span>
+            <Segmented label="Romaji" value={s.romaji} onChange={romaji => updateSettings({ romaji })} options={[
+              { value: 'auto', label: 'Auto' }, { value: 'show', label: 'Show' }, { value: 'tap', label: 'Tap to reveal' }, { value: 'hide', label: 'Hide' },
+            ]} />
+            <span className="muted small">{{
+              auto: 'Shown in Basic, behind a tap from Intermediate.',
+              show: 'Always shown under the Japanese.',
+              tap: 'Blurred until you tap (or hover) it.',
+              hide: 'Not shown. Every block still has its English meaning. Kana lessons always show romaji.',
+            }[s.romaji]}</span>
+          </div>
+          <div className="field">
+            <span>Sentences</span>
+            <Segmented label="Sentences" value={s.script} onChange={script => updateSettings({ script })} options={[
+              { value: 'auto', label: 'Auto' }, { value: 'kana', label: 'Kana only' }, { value: 'kanji', label: 'Kanji + readings' },
+            ]} />
+            <span className="muted small">{{
+              auto: 'Kana in Basic, kanji with readings from Intermediate.',
+              kana: 'Every sentence in kana, as in Basic.',
+              kanji: 'Normal written Japanese, with the reading over each kanji. Readings over kanji you know well hide until you tap them.',
+            }[s.script]}</span>
+          </div>
+        </div>
+      </section>
+
+      <section className="card pad">
         <SectionHead title="Appearance" />
         <div className="field-row">
           <div className="field">

@@ -202,6 +202,7 @@ const day = lesson('u2-day', 'grammar', 'Put it together: plans for tomorrow',
 
 export const UNIT2: Unit = {
   id: 'u2',
+  level: 'basic',
   n: 2,
   title: 'Daily life: your first verbs',
   canDo: 'say what you eat, drink, watch and where you go',

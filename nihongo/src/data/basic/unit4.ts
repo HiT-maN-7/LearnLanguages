@@ -209,6 +209,7 @@ const weekend = lesson('u4-weekend', 'grammar', 'Put it together: what did you d
 
 export const UNIT4: Unit = {
   id: 'u4',
+  level: 'basic',
   n: 4,
   title: 'Time & past tense',
   canDo: 'tell the time, name the days and say what you did',

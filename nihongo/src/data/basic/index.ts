@@ -1,5 +1,6 @@
 import { toRomaji } from '../../lib/romaji'
-import type { BasicItem, BasicLesson, Part, Sentence, Unit } from './types'
+import { INTERMEDIATE_UNITS } from '../intermediate'
+import type { BasicItem, BasicLesson, Part, Sentence, Unit, UnitLevel } from './types'
 import { UNIT1 } from './unit1'
 import { UNIT2 } from './unit2'
 import { UNIT3 } from './unit3'
@@ -11,19 +12,45 @@ import { UNIT8 } from './unit8'
 
 export type * from './types'
 
-export const UNITS: Unit[] = [UNIT1, UNIT2, UNIT3, UNIT4, UNIT5, UNIT6, UNIT7, UNIT8]
+/**
+ * Every unit of every unit-based level, in study order: Basic 1–8, then Intermediate.
+ * Unlocking chains through this list, so Intermediate Unit 1 opens when the last Basic test is passed.
+ * (BASIC_LESSONS / BASIC_ITEMS keep their old names but cover all of these levels.)
+ */
+export const UNITS: Unit[] = [UNIT1, UNIT2, UNIT3, UNIT4, UNIT5, UNIT6, UNIT7, UNIT8, ...INTERMEDIATE_UNITS]
 export const BASIC_LESSONS: BasicLesson[] = UNITS.flatMap(u => u.lessons)
-
-/** Units still to be written, in order. The first one is teased on Home as "coming next". */
-// All of Basic (N5) is written. Add entries here to tease the next unit on Home.
-export const PLANNED_UNITS: { title: string; blurb: string }[] = []
-export const COMING_NEXT: { title: string; blurb: string } | undefined = PLANNED_UNITS[0]
-/** Basic modules on the journey map: the real units, then the next two planned ones. */
-export const BASIC_ROADMAP = [
-  ...UNITS.map(u => ({ label: `Unit ${u.n}: ${u.title}`, unit: u.id })),
-  ...PLANNED_UNITS.slice(0, 2).map(p => ({ label: p.title, unit: '' })),
-]
 export const BASIC_ITEMS: BasicItem[] = BASIC_LESSONS.flatMap(l => l.items)
+
+export const LEVELS: UnitLevel[] = ['basic', 'intermediate']
+export const LEVEL_NAME: Record<UnitLevel, string> = { basic: 'Basic', intermediate: 'Intermediate' }
+export const unitsOf = (level: UnitLevel) => UNITS.filter(u => u.level === level)
+export const itemsOf = (level: UnitLevel) => unitsOf(level).flatMap(u => u.lessons.flatMap(l => l.items))
+/** "Unit 3" in Basic (as it always was), "Intermediate Unit 1" after that. */
+export const unitLabel = (u: Unit) => (u.level === 'basic' ? `Unit ${u.n}` : `${LEVEL_NAME[u.level]} Unit ${u.n}`)
+
+/** Units still to be written, per level, in order. The first one is teased on Home as "coming next". */
+export const PLANNED_UNITS: Record<UnitLevel, { title: string; blurb: string }[]> = {
+  basic: [],
+  intermediate: [
+    { title: 'Plain forms', blurb: 'The three verb groups, dictionary form, ない and た forms, plain だ: the forms behind everything else.' },
+    { title: 'Casual speech', blurb: 'Talking to friends: no です / ます, よ / ね, casual questions and dropped particles.' },
+    { title: 'Rules & permission', blurb: '〜てもいい, 〜てはいけない, 〜なければならない, 〜なくてもいい.' },
+    { title: 'Experiences', blurb: '〜たことがある, 〜たり〜たり, before and after.' },
+    { title: 'Comparisons', blurb: 'より, のほうが, いちばん, and "which is more…?".' },
+    { title: 'Reasons & opinions', blurb: 'から / ので, 〜とおもう, 〜といった.' },
+    { title: 'Ability & change', blurb: 'ことができる, the potential form, 〜になる / 〜くなる.' },
+    { title: 'Giving & receiving', blurb: 'あげる / もらう / くれる, with て-forms, and 〜とき.' },
+  ].slice(INTERMEDIATE_UNITS.length),
+}
+export const comingNext = (level: UnitLevel) => PLANNED_UNITS[level][0]
+/** A level's modules on the journey map: the real units, then up to `planned` of the ones still to come. */
+export const roadmap = (level: UnitLevel, planned = 2) => [
+  ...unitsOf(level).map(u => ({ label: `Unit ${u.n}: ${u.title}`, unit: u.id })),
+  ...PLANNED_UNITS[level].slice(0, planned).map(p => ({ label: p.title, unit: '' })),
+]
+/** Every unit of the level is written and its test passed. */
+export const levelDone = (level: UnitLevel, passedTests: Set<string>) =>
+  !comingNext(level) && unitsOf(level).length > 0 && unitsOf(level).every(u => passedTests.has(unitTestId(u)))
 
 const itemById = new Map(BASIC_ITEMS.map(i => [i.id, i]))
 const lessonById = new Map(BASIC_LESSONS.map(l => [l.id, l]))
@@ -64,6 +91,20 @@ export const sentenceRomaji = (s: Sentence) => s.parts.map(partRomaji).join(' ')
 /** Tiles for the sentence builder: each part without its trailing comma. */
 export const tileText = (p: Part) => p.jp.replace(/[、。]$/, '')
 
+/**
+ * Written (kanji) form for each builder tile of a sentence, including decoy words from its lesson.
+ * Tiles are compared as kana; this is only what they look like in kanji mode. The sentence's own parts win.
+ */
+export function tileWritten(s: Sentence): Map<string, string> {
+  const map = new Map<string, string>()
+  const siblings = basicLesson(s.lesson)?.items.filter((i): i is Sentence => i.type === 'sentence') ?? []
+  for (const p of [s, ...siblings].flatMap(x => x.parts)) {
+    const t = tileText(p)
+    if (p.written && !map.has(t)) map.set(t, p.written.replace(/[、。]$/, ''))
+  }
+  return map
+}
+
 /** Every tile sequence that counts as correct: the extra word orders × the interchangeable particles. */
 export function acceptedTiles(s: Sentence): string[][] {
   const orders = [s.parts.map((_, i) => i), ...(s.orders ?? [])]
@@ -99,10 +140,10 @@ export function itemRomaji(i: BasicItem): string {
 }
 
 /** Particles taught so far: a particle counts once its lesson has been started. */
-export const PARTICLE_LESSON: Record<string, string> = { は: 'u1-wa', か: 'u1-ka', の: 'u1-no', を: 'u2-wo', に: 'u2-ni', へ: 'u2-ni', で: 'u2-de', から: 'u4-kara', まで: 'u4-kara', が: 'u6-aru', と: 'u7-to' }
+export const PARTICLE_LESSON: Record<string, string> = { は: 'u1-wa', か: 'u1-ka', の: 'u1-no', を: 'u2-wo', に: 'u2-ni', へ: 'u2-ni', で: 'u2-de', から: 'u4-kara', まで: 'u4-kara', が: 'u6-aru', と: 'u7-to', より: 'i5-yori' }
 export function knownParticles(learned: Set<string>): string[] {
   return Object.entries(PARTICLE_LESSON)
-    .filter(([, lesson]) => basicLesson(lesson)!.items.some(i => learned.has(i.id)))
+    .filter(([, lesson]) => basicLesson(lesson)?.items.some(i => learned.has(i.id)))
     .map(([p]) => p)
 }
 

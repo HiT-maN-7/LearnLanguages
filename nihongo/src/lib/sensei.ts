@@ -109,6 +109,21 @@ const LINES = {
     2: ['Passed. Your Japanese is now slightly less embarrassing. Slightly.', 'Passed. I checked twice. Still passed. Annoying.'],
     3: ['PASSED?! Fine. FINE. I apologize in advance to every Japanese person you will now talk to.'],
   },
+  basicComplete: {
+    1: ['Basic complete! Every N5 unit passed. Intermediate (chūkyū) is unlocked: plain forms come next.'],
+    2: ['Basic: done. All eight units. Intermediate is open now, where Japanese stops being polite to you. Literally: plain forms.'],
+    3: ['BASIC COMPLETE. I owe someone money; I bet against you. Intermediate is unlocked. The training wheels come off next.'],
+  },
+  intermediateUnlocked: {
+    1: ['Welcome to Intermediate! Sentences are now written with kanji, with the reading on top, and romaji is hidden until you tap it. You can change both in Settings → Reading. First up: plain forms.'],
+    2: ['Intermediate. From here, sentences come in real kanji (readings on top, relax) and romaji waits behind a tap. You can read kana. Prove it. Settings → Reading if you must.'],
+    3: ['Intermediate. Romaji is now behind a tap and the kanji are out. Readings are on top, so stop panicking. Settings → Reading has the training wheels, if you want them back.'],
+  },
+  intermediateComplete: {
+    1: ['Intermediate complete! That is roughly JLPT N4. Truly impressive work.'],
+    2: ['Intermediate complete. N4, more or less. I would say I am proud, but I have a reputation.'],
+    3: ['ALL of Intermediate?! N4?! I am retiring. Find a new Sensei. (I am not retiring. Do your reviews.)'],
+  },
   unitFail: {
     1: ["Not quite there. Keep up your reviews and try again soon. You're close."],
     2: ['Not a pass. Your reviews will drill the weak spots. Come back when they stop being weak.'],

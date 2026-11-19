@@ -2,9 +2,10 @@ import { ArrowLeft, ArrowRight, Check, FastForward, Play, Square } from 'lucide-
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Rich, SentenceView } from '../components/basic'
 import { lenient } from '../data/basic/build'
+import { ReadingProvider, Romaji, RomajiToggle } from '../components/reading'
 import { TracePad } from '../components/TracePad'
 import { Furigana, Glyph, Segmented, Sensei, SpeakButton } from '../components/ui'
-import { basicItem, basicLesson, itemAudio, KIND_LABEL, sentenceKana, unitOf, type BasicItem, type BasicLesson, type KanjiItem, type Sentence, type Word } from '../data/basic'
+import { basicItem, basicLesson, itemAudio, KIND_LABEL, LEVEL_NAME, sentenceKana, unitOf, type BasicItem, type BasicLesson, type KanjiItem, type Sentence, type Word } from '../data/basic'
 import { api, useData } from '../lib/api'
 import type { RecordedVoice } from '../lib/audioKeys'
 import { say } from '../lib/sensei'
@@ -32,10 +33,11 @@ export function BasicLessonScreen({ lessonId, nav }: { lessonId: string; nav: Na
   const [i, setI] = useState(0)
   const [font, setFont] = useState<KanaFont>(settings.kanaFont)
   const [saving, setSaving] = useState(false)
+  const [peek, setPeek] = useState(false)
   const step = steps[i]
   const last = i === steps.length - 1
   const doneLine = useMemo(() => say('lessonDone', settings.roast), [settings.roast])
-  const { data: cards } = useData(() => api.cards('basic'))
+  const { data: cards } = useData(() => api.cards(unit.level))
   const alreadyLearned = !!cards && lesson.items.every(x => cards.some(c => c.id === x.id))
   const ids = lesson.items.map(x => x.id)
   const quiz = () => nav({ name: 'review', ids, rowId: lesson.id })
@@ -51,7 +53,7 @@ export function BasicLessonScreen({ lessonId, nav }: { lessonId: string; nav: Na
   const finish = async () => {
     setSaving(true)
     try {
-      await addCards(ids, 'basic')
+      await addCards(ids, unit.level)
       quiz()
     } finally {
       setSaving(false)
@@ -71,13 +73,15 @@ export function BasicLessonScreen({ lessonId, nav }: { lessonId: string; nav: Na
 
   let sentenceNo = 0
   return (
+    <ReadingProvider level={unit.level} peek={peek}>
     <div className="page lesson basic-lesson">
       <div className="page-head">
         <button className="btn ghost sm" onClick={() => nav({ name: 'home' })}><ArrowLeft size={16} /> Home</button>
         <div className="page-title">
-          <span className="eyebrow">Basic · Unit {unit.n} · {KIND_LABEL[lesson.kind]}</span>
+          <span className="eyebrow">{LEVEL_NAME[unit.level]} · Unit {unit.n} · {KIND_LABEL[lesson.kind]}</span>
           <h1>{lesson.title}</h1>
         </div>
+        <RomajiToggle level={unit.level} peek={peek} setPeek={setPeek} />
         {alreadyLearned && (
           <button className="btn secondary sm skip-quiz" onClick={quiz} title="You've done this lesson before: jump straight to its quiz">
             <FastForward size={15} /> Skip to quiz
@@ -115,6 +119,7 @@ export function BasicLessonScreen({ lessonId, nav }: { lessonId: string; nav: Na
         )}
       </div>
     </div>
+    </ReadingProvider>
   )
 }
 
@@ -138,8 +143,8 @@ function WordCard({ w, font, setFont }: { w: Word; font: KanaFont; setFont: (f: 
       <div className="card glyph-card">
         <Glyph text={w.kana} font={font} className="glyph-word" />
         <div className="glyph-meta">
-          <span className="romaji-pill">{w.romaji}</span>
-          {otherReadings(w).length > 0 && <span className="muted small">also read {otherReadings(w).join(', ')}</span>}
+          <Romaji className="romaji-pill">{w.romaji}</Romaji>
+          {otherReadings(w).length > 0 && <Romaji className="muted small">also read {otherReadings(w).join(', ')}</Romaji>}
           <span className="glyph-meaning">{w.meaning}</span>
         </div>
         <Voices text={w.kana} />
@@ -170,7 +175,9 @@ function WordCard({ w, font, setFont }: { w: Word; font: KanaFont; setFont: (f: 
 /** A sentence from the unit that uses this word, so it never floats around without context. */
 function UsedIn({ w }: { w: Word }) {
   const unit = unitOf(basicLesson(w.lesson)!.unit)!
-  const s = unit.lessons.flatMap(l => l.items).find((x): x is Sentence => x.type === 'sentence' && x.parts.some(p => p.jp.replace(/[、。]$/, '') === w.kana))
+  // Same kana and, when both have one, the same kanji: はやい "early" (早い) must not borrow the 速い "fast" sentence.
+  const s = unit.lessons.flatMap(l => l.items).find((x): x is Sentence => x.type === 'sentence' && x.parts.some(p =>
+    p.jp.replace(/[、。]$/, '') === w.kana && (!w.written || !p.written || p.written.replace(/[、。]$/, '') === w.written)))
   if (!s) return null
   return (
     <div>
@@ -187,7 +194,7 @@ function UsedIn({ w }: { w: Word }) {
 function SentenceCard({ s }: { s: Sentence }) {
   return (
     <div className="card pad sentence-card">
-      <span className="eyebrow">Read it block by block: kana, then how it sounds, then what it does</span>
+      <span className="eyebrow">Read it block by block: the Japanese, then how it sounds, then what it does</span>
       <SentenceView s={s} size="lg" />
       <p className="sent-en sent-en-lg">"{s.en}"</p>
       <Voices text={sentenceKana(s)} />
@@ -295,7 +302,7 @@ function GrammarCard({ lesson }: { lesson: BasicLesson }) {
                 <span className="dialogue-who">{who}</span>
                 <div className="dialogue-bubble">
                   {item.type === 'sentence' ? <SentenceView s={item} /> : item.type === 'word' && <span className="sent-jp" lang="ja">{item.kana}</span>}
-                  <span className="muted small">{item.type === 'sentence' ? item.en : item.type === 'word' ? `${item.romaji}: ${item.meaning}` : ''}</span>
+                  <span className="muted small">{item.type === 'sentence' ? item.en : item.type === 'word' ? <><Romaji>{item.romaji}</Romaji>: {item.meaning}</> : ''}</span>
                 </div>
               </div>
             )

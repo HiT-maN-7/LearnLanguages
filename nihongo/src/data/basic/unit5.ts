@@ -170,6 +170,7 @@ const trip = lesson('u5-trip', 'grammar', 'Put it together: how was the trip?',
 
 export const UNIT5: Unit = {
   id: 'u5',
+  level: 'basic',
   n: 5,
   title: 'Adjectives',
   canDo: 'describe things, say what they are not, and how things were',

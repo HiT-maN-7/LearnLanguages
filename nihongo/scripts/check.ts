@@ -9,6 +9,7 @@ import {
 } from '../src/data/basic/index.ts'
 import { ALL_KANA, matchesRomaji, soundsSame } from '../src/data/kana.ts'
 import { audioFile } from '../src/lib/audioKeys.ts'
+import { displaySegments, KANA_PREFERRED } from '../src/lib/reading.ts'
 import { builtCorrectly, checkWordTyped, makeBasicQuestion, modesForBasic } from '../src/lib/basicQuiz.ts'
 
 const AUDIO = 'public/audio/'
@@ -70,6 +71,29 @@ for (const l of BASIC_LESSONS) {
   }
 }
 
+// Kanji display (Intermediate shows sentences in kanji with furigana): every written form must line up
+// with its kana so each reading sits over the right kanji, and a block shouldn't stay in kana when its
+// word card is normally written with kanji.
+const KANJI_RE = /[一-龯々]/
+const wordWritten = new Map<string, string>()
+// Homophones whose kanji belongs to a different word: した "did" is not 下 "under".
+const HOMOPHONE_KANA = new Set(['した'])
+for (const i of BASIC_ITEMS) {
+  if (i.type === 'word' && i.written && KANJI_RE.test(i.written) && !KANA_PREFERRED.has(i.written) && !HOMOPHONE_KANA.has(i.kana)) wordWritten.set(i.kana, i.written)
+}
+for (const u of UNITS.filter(x => x.level === 'intermediate')) {
+  for (const l of u.lessons) for (const i of l.items) {
+    if (i.type !== 'sentence') continue
+    for (const p of i.parts) {
+      const segs = displaySegments(p.jp, p.written, 'kanji')
+      if (segs.length === 1 && segs[0].rt && KANJI_RE.test(segs[0].text) && segs[0].text.replace(/[一-龯々]/g, '') !== '')
+        issues.push(`${i.id}: written "${p.written}" doesn't line up with "${p.jp}"`)
+      const bare = p.jp.replace(/[、。？…]+$/, '')
+      if (!p.written && !p.particle && wordWritten.has(bare)) issues.push(`${i.id}: "${p.jp}" has no written form (word card: ${wordWritten.get(bare)})`)
+    }
+  }
+}
+
 // Every question type, many times: the right answer is there, options are distinct, enough choices.
 // Checked with everything learned, and with only the item's own lesson learned (a brand-new learner).
 const everything = new Set(BASIC_ITEMS.map(i => i.id))
@@ -92,7 +116,15 @@ for (const i of BASIC_ITEMS) {
 }
 
 const unique = [...new Set(issues)]
-console.log(`Beginner: ${ALL_KANA.length} items · Basic: ${UNITS.length} units, ${BASIC_LESSONS.length} lessons, ${BASIC_ITEMS.length} items`)
+const levelSummary = (level: 'basic' | 'intermediate') => {
+  const us = UNITS.filter(u => u.level === level)
+  const ls = us.flatMap(u => u.lessons)
+  const items = ls.flatMap(l => l.items)
+  return `${us.length} units, ${ls.length} lessons, ${items.length} items (${items.filter(i => i.type === 'kanji').length} kanji)`
+}
+console.log(`Beginner: ${ALL_KANA.length} items · Basic: ${levelSummary('basic')} · Intermediate: ${levelSummary('intermediate')}`)
+for (const u of UNITS) if (!u.id.startsWith(u.level === 'basic' ? 'u' : 'i')) issues.push(`unit ${u.id}: id should start with ${u.level === 'basic' ? 'u' : 'i'}`)
+for (const l of BASIC_LESSONS) if (!l.id.startsWith(l.unit + '-')) issues.push(`lesson ${l.id}: id should start with its unit "${l.unit}-"`)
 
 // Optional: print one unit's sentences, romaji and every accepted variant, to proofread by eye.
 const unitArg = args.find(a => !a.startsWith('--'))

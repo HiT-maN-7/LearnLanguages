@@ -2,7 +2,7 @@ import { ArrowRight, BookOpen, Check, Clock, Flame, GraduationCap, Lock, Repeat,
 import { useEffect, useMemo } from 'react'
 import { State } from 'ts-fsrs'
 import { formatWait, InfoTip, Jp, Meter, ProgressRing, SectionHead, Segmented, Sensei, StatTile, useNow } from '../components/ui'
-import { BASIC_ITEMS, BASIC_ROADMAP, basicLessonUnlocked, COMING_NEXT, KIND_LABEL, PLANNED_UNITS, nextBasicLesson, unitLessonsDone, UNITS, unitTestId, type BasicLesson, type Unit } from '../data/basic'
+import { basicLessonUnlocked, comingNext, itemsOf, KIND_LABEL, LEVEL_NAME, levelDone, nextBasicLesson, PLANNED_UNITS, roadmap, unitLabel, unitLessonsDone, UNITS, unitsOf, unitTestId, type BasicLesson, type Unit, type UnitLevel } from '../data/basic'
 import { ALL_LESSONS, lessonOfCard } from '../data/items'
 import { ALL_KANA, beginnerComplete, DECKS, GROUP_LABELS, isRowUnlocked, katakanaUnlocked, nextRow, type KanaRow, type RowGroup } from '../data/kana'
 import { api, invalidate, useData } from '../lib/api'
@@ -16,13 +16,17 @@ export const DAILY_LESSONS = 2
 
 const JOURNEY = [
   { level: 'Beginner', jp: '入門', romaji: 'nyūmon', meaning: 'entry, introduction', modules: ['Hiragana', 'Katakana', 'Graduation exam'], taunt: 'Where everyone starts. Some people stay here forever.' },
-  { level: 'Basic', jp: '初級', romaji: 'shokyū', meaning: 'basic level', modules: BASIC_ROADMAP.map(m => m.label), taunt: 'Real words, real sentences, first kanji. Unlocks after the graduation exam.' },
-  { level: 'Intermediate', jp: '中級', romaji: 'chūkyū', meaning: 'intermediate level', modules: ['Plain (casual) forms', 'Casual speech', 'More verb forms', 'Kanji 300+'], taunt: 'Romaji gets taken away here. Start crying now to save time.' },
+  { level: 'Basic', jp: '初級', romaji: 'shokyū', meaning: 'basic level', modules: roadmap('basic').map(m => m.label), taunt: 'Real words, real sentences, first kanji. Unlocks after the graduation exam.' },
+  { level: 'Intermediate', jp: '中級', romaji: 'chūkyū', meaning: 'intermediate level', modules: roadmap('intermediate', 8).map(m => m.label), taunt: 'Plain forms, casual speech, and the grammar people actually use. Unlocks after the last Basic test. Start crying now to save time.' },
   { level: 'Conversational', jp: '会話', romaji: 'kaiwa', meaning: 'conversation', modules: ['Shadowing', 'Pitch accent', 'AI role-play'], taunt: 'A grumpy konbini clerk is waiting to judge you.' },
   { level: 'Expert', jp: '上級', romaji: 'jōkyū', meaning: 'advanced level', modules: ['Keigo', 'Slang', 'Kansai-ben', 'News'], taunt: 'Sensei gets more polite as you improve here. It\'s terrifying.' },
 ]
 
-type Tab = 'hiragana' | 'katakana' | 'basic'
+type Tab = 'hiragana' | 'katakana' | UnitLevel
+const LEVEL_SUB: Record<UnitLevel, string> = {
+  basic: 'Basic: real words, your first particles and kanji, built on the kana you know.',
+  intermediate: 'Intermediate: plain forms, casual speech and the grammar people actually use, built on Basic.',
+}
 
 const isToday = (iso: string) => new Date(iso).toDateString() === new Date().toDateString()
 const pct = (x: number) => `${Math.round(x * 100)}%`
@@ -59,6 +63,7 @@ export function Home({ nav, user }: { nav: Nav; user: UserDTO }) {
   const capLine = useMemo(() => say('lessonCap', settings.roast), [settings.roast])
   const unlockLine = useMemo(() => say('katakanaUnlocked', settings.roast), [settings.roast])
   const basicLine = useMemo(() => say('basicUnlocked', settings.roast), [settings.roast])
+  const interLine = useMemo(() => say('intermediateUnlocked', settings.roast), [settings.roast])
 
   if (!view || !hello) return <div className="skeleton-page" />
 
@@ -76,7 +81,7 @@ export function Home({ nav, user }: { nav: Nav; user: UserDTO }) {
   const testDue = passed ? UNITS.find(u => unitLessonsDone(u, learned) && !passedTests.has(unitTestId(u))) : undefined
   const overCap = view.lessonsToday >= DAILY_LESSONS
   const kataOpen = katakanaUnlocked(learned)
-  const tab: Tab = settings.homeDeck === 'katakana' && kataOpen ? 'katakana' : settings.homeDeck === 'basic' ? 'basic' : 'hiragana'
+  const tab: Tab = settings.homeDeck === 'katakana' && kataOpen ? 'katakana' : settings.homeDeck === 'katakana' ? 'hiragana' : settings.homeDeck
   const wait = view.nextDue ? view.nextDue - now : null
   const guide = (section: string) => () => nav({ name: 'guide', section })
   // Most recent learned lesson that isn't perfect yet: worth polishing.
@@ -84,15 +89,21 @@ export function Home({ nav, user }: { nav: Nav; user: UserDTO }) {
     .filter(l => l.ids.every(id => learned.has(id)) && (results.get(l.id)?.best ?? 0) < 1)
     .sort((a, b) => (results.get(b.id)?.updatedAt ?? '').localeCompare(results.get(a.id)?.updatedAt ?? ''))[0]
   const showWelcome = !settings.welcomeDismissed && learned.size === 0
-  // The ring tracks the current level: kana in Beginner, Basic items afterwards.
-  const basicLearned = BASIC_ITEMS.filter(i => learned.has(i.id)).length
-  // Basic is still being written, so the label says how far through the whole plan you are: 100% of what exists isn't "done".
+  // A level is finished when every unit is written and every unit test is passed.
+  const basicDone = passed && levelDone('basic', passedTests)
+  const interDone = basicDone && levelDone('intermediate', passedTests)
+  // The level you're working on now (Intermediate once Basic is done, even before its first unit is written).
+  const current: UnitLevel = basicDone ? 'intermediate' : 'basic'
+  const learnedIn = (level: UnitLevel) => itemsOf(level).filter(i => learned.has(i.id)).length
+  const unitsPassed = (level: UnitLevel) => unitsOf(level).filter(u => passedTests.has(unitTestId(u))).length
+  // The ring tracks the current level: kana in Beginner, then Basic items, then Intermediate items once some exist.
+  // A level can still be partly unwritten, so the label counts the whole plan: 100% of what exists isn't "done".
+  const ringLevel: UnitLevel = current === 'intermediate' && itemsOf('intermediate').length ? 'intermediate' : 'basic'
   const ring = passed
-    ? { value: basicLearned, total: BASIC_ITEMS.length, label: `Basic · ${passedTests.size} of ${UNITS.length + PLANNED_UNITS.length} units passed` }
+    ? { value: learnedIn(ringLevel), total: itemsOf(ringLevel).length, label: `${LEVEL_NAME[ringLevel]} · ${unitsPassed(ringLevel)} of ${unitsOf(ringLevel).length + PLANNED_UNITS[ringLevel].length} units passed` }
     : { value: ALL_KANA.filter(k => learned.has(k.id)).length, total: ALL_KANA.length, label: 'Beginner phase' }
   const ringPct = pct(ring.value / ring.total)
-  // Basic is finished when every unit is written and every unit test is passed.
-  const basicDone = passed && !COMING_NEXT && UNITS.every(u => passedTests.has(unitTestId(u)))
+  const writing = comingNext(current)
 
   // Today's plan: reviews → one new lesson → polish → (optional) practice.
   type Step = { key: string; state: 'todo' | 'done' | 'wait'; title: string; desc: string; action?: () => void; actionLabel?: string }
@@ -128,7 +139,7 @@ export function Home({ nav, user }: { nav: Nav; user: UserDTO }) {
     } : testDue ? {
       key: 'lesson',
       state: 'todo',
-      title: `Unit ${testDue.n} test`,
+      title: `${unitLabel(testDue)} test`,
       desc: `Every lesson in "${testDue.title}" done. Pass the test (${Math.round(testDue.test.pass * 100)}%) to finish the unit.`,
       action: () => nav({ name: 'review', unit: testDue.id }),
       actionLabel: 'Start',
@@ -136,7 +147,9 @@ export function Home({ nav, user }: { nav: Nav; user: UserDTO }) {
       key: 'lesson',
       state: 'done',
       title: passed ? 'All lessons done' : 'Next lesson locked',
-      desc: !passed ? 'Finish the current script first.' : COMING_NEXT ? `Unit ${UNITS.length + 1} is being written. Keep your reviews going so nothing slips.` : 'Every Basic unit is done. Intermediate is being written; keep your reviews going so nothing slips.',
+      desc: !passed ? 'Finish the current script first.'
+        : writing ? `${LEVEL_NAME[current]} Unit ${unitsOf(current).length + 1} (${writing.title}) is being written. Keep your reviews going so nothing slips.`
+        : 'Every Intermediate unit is done. The Conversational level is being written; keep your reviews going so nothing slips.',
     },
     ...(polish ? [{
       key: 'polish',
@@ -198,7 +211,7 @@ export function Home({ nav, user }: { nav: Nav; user: UserDTO }) {
               </button>
             ) : testDue ? (
               <button className="btn primary lg" onClick={() => nav({ name: 'review', unit: testDue.id })}>
-                <GraduationCap size={18} /> Take the Unit {testDue.n} test
+                <GraduationCap size={18} /> Take the {unitLabel(testDue)} test
               </button>
             ) : learned.size > 0 ? (
               <button className="btn secondary lg" onClick={() => nav({ name: 'review', practice: true })}>
@@ -255,7 +268,7 @@ export function Home({ nav, user }: { nav: Nav; user: UserDTO }) {
           <section key={u.id} className={`card pad exam-card ${ok ? 'passed' : ''}`}>
             <div className="exam-icon">{ok ? <Trophy size={24} /> : <GraduationCap size={24} />}</div>
             <div className="exam-body">
-              <h2>{ok ? `Unit ${u.n} complete` : `Unit ${u.n} test`}</h2>
+              <h2>{ok ? `${unitLabel(u)} complete` : `${unitLabel(u)} test`}</h2>
               <p className="muted">
                 {ok
                   ? `Passed · best ${pct(best!)}. You can ${u.canDo} now. Keep the reviews going.`
@@ -269,7 +282,7 @@ export function Home({ nav, user }: { nav: Nav; user: UserDTO }) {
         )
       })}
 
-      {allDone && !(passed && tab === 'basic') && (
+      {allDone && !(passed && (tab === 'basic' || tab === 'intermediate')) && (
         <section className={`card pad exam-card ${passed ? 'passed' : ''}`}>
           <div className="exam-icon">{passed ? <Trophy size={24} /> : <GraduationCap size={24} />}</div>
           <div className="exam-body">
@@ -306,7 +319,7 @@ export function Home({ nav, user }: { nav: Nav; user: UserDTO }) {
             ? 'Hiragana first: the rounded script for native Japanese words and grammar.'
             : tab === 'katakana'
               ? 'Katakana: the angular script for loanwords, names and emphasis. Same sounds as hiragana, new shapes.'
-              : 'Basic: real words, your first particles and kanji, built on the kana you know.'}
+              : LEVEL_SUB[tab]}
           right={
             <Segmented
               label="Lessons"
@@ -316,27 +329,33 @@ export function Home({ nav, user }: { nav: Nav; user: UserDTO }) {
                 { value: 'hiragana', label: <><span lang="ja">ひらがな</span> <span className="seg-sub">Hiragana</span></> },
                 { value: 'katakana', label: <>{!kataOpen && <Lock size={12} />}<span lang="ja">カタカナ</span> <span className="seg-sub">Katakana</span></> },
                 { value: 'basic', label: <>{!passed && <Lock size={12} />}<span lang="ja">初級</span> <span className="seg-sub">Basic</span></> },
+                { value: 'intermediate', label: <>{!basicDone && <Lock size={12} />}<span lang="ja">中級</span> <span className="seg-sub">Intermediate</span></> },
               ]}
             />
           }
         />
-        {tab === 'basic' ? (
-          passed ? (
+        {tab === 'basic' || tab === 'intermediate' ? (
+          (tab === 'basic' ? passed : basicDone) ? (
             <>
-              {basicLearned === 0 && <Sensei mood="proud" line={basicLine} compact />}
-              {UNITS.map(u => <UnitLessons key={u.id} unit={u} learned={learned} byId={byId} next={nextBasic} results={results} passedTests={passedTests} nav={nav} />)}
+              {learnedIn(tab) === 0 && unitsOf(tab).length > 0 && <Sensei mood="proud" line={tab === 'basic' ? basicLine : interLine} compact />}
+              {unitsOf(tab).map(u => <UnitLessons key={u.id} unit={u} learned={learned} byId={byId} next={nextBasic} results={results} passedTests={passedTests} nav={nav} />)}
               <div className="card pad locked-note">
                 <Lock size={20} />
                 <div>
-                  {COMING_NEXT ? (
+                  {comingNext(tab) ? (
                     <>
-                      <strong>Unit {UNITS.length + 1}: {COMING_NEXT.title} (coming next)</strong>
-                      <p className="muted small">{COMING_NEXT.blurb} Sensei is writing it. Slowly. Out of spite.</p>
+                      <strong>Unit {unitsOf(tab).length + 1}: {comingNext(tab).title} (coming next)</strong>
+                      <p className="muted small">{comingNext(tab).blurb} Sensei is writing it. Slowly. Out of spite.</p>
+                    </>
+                  ) : tab === 'basic' ? (
+                    <>
+                      <strong>That's all of Basic. Next level: Intermediate (<Jp romaji="chūkyū" meaning="intermediate level">中級</Jp>)</strong>
+                      <p className="muted small">{basicDone ? 'Unlocked: switch to the Intermediate tab above.' : 'Pass every Basic unit test to open it.'} Plain forms, casual speech, permission, comparisons and more.</p>
                     </>
                   ) : (
                     <>
-                      <strong>That's all of Basic. Next level: Intermediate (<Jp romaji="chūkyū" meaning="intermediate level">中級</Jp>)</strong>
-                      <p className="muted small">Plain (casual) forms, casual speech and more kanji. Sensei is writing it. Keep your Basic reviews going until then.</p>
+                      <strong>That's all of Intermediate. Next level: Conversational (<Jp romaji="kaiwa" meaning="conversation">会話</Jp>)</strong>
+                      <p className="muted small">Shadowing, pitch accent and role-play. Sensei is writing it. Keep your reviews going until then.</p>
                     </>
                   )}
                 </div>
@@ -346,8 +365,17 @@ export function Home({ nav, user }: { nav: Nav; user: UserDTO }) {
             <div className="card pad locked-note">
               <Lock size={20} />
               <div>
-                <strong>Basic unlocks after the Beginner graduation exam.</strong>
-                <p className="muted small">Every Basic lesson is written in kana, so you need both scripts first. {ALL_KANA.filter(k => learned.has(k.id)).length}/{ALL_KANA.length} kana learned so far.</p>
+                {tab === 'basic' ? (
+                  <>
+                    <strong>Basic unlocks after the Beginner graduation exam.</strong>
+                    <p className="muted small">Every Basic lesson is written in kana, so you need both scripts first. {ALL_KANA.filter(k => learned.has(k.id)).length}/{ALL_KANA.length} kana learned so far.</p>
+                  </>
+                ) : (
+                  <>
+                    <strong>Intermediate unlocks after the last Basic unit test.</strong>
+                    <p className="muted small">It builds straight on Basic's verbs, adjectives and the て-form. {passed ? `${unitsPassed('basic')}/${unitsOf('basic').length} Basic unit tests passed so far.` : 'Finish Beginner and Basic first.'}</p>
+                  </>
+                )}
               </div>
             </div>
           )
@@ -375,12 +403,13 @@ export function Home({ nav, user }: { nav: Nav; user: UserDTO }) {
           {JOURNEY.map((j, i) => {
             const state = i === 0 ? (passed ? 'complete' : 'active')
               : i === 1 ? (basicDone ? 'complete' : passed ? 'active' : 'locked')
-              : i === 2 && basicDone ? 'next' : 'locked'
+              : i === 2 ? (interDone ? 'complete' : basicDone ? (unitsOf('intermediate').length ? 'active' : 'next') : 'locked')
+              : i === 3 && interDone ? 'next' : 'locked'
             const modDone = (m: string) =>
               (m === 'Hiragana' && DECKS.hiragana.rows.every(r => r.kana.every(k => learned.has(k.id)))) ||
               (m === 'Katakana' && DECKS.katakana.rows.every(r => r.kana.every(k => learned.has(k.id)))) ||
               (m === 'Graduation exam' && passed) ||
-              BASIC_ROADMAP.some(r => r.label === m && r.unit && passedTests.has(`${r.unit}-test`))
+              (i === 1 || i === 2) && roadmap(i === 1 ? 'basic' : 'intermediate', 8).some(r => r.label === m && r.unit && passedTests.has(`${r.unit}-test`))
             return (
               <li key={j.level} className={state}>
                 <span className="journey-dot" aria-hidden>
@@ -481,6 +510,8 @@ function UnitLessons({ unit, learned, byId, next, results, passedTests, nav }: {
   const testPassed = passedTests.has(unitTestId(unit))
   const prev = UNITS[UNITS.indexOf(unit) - 1]
   const open = !prev || passedTests.has(unitTestId(prev))
+  // Across levels, name the level too: "Basic Unit 8", not "Unit 8".
+  const prevLabel = prev ? (prev.level === unit.level ? unitLabel(prev) : `${LEVEL_NAME[prev.level]} Unit ${prev.n}`) : ''
   return (
     <div className="unit">
       <div className="unit-head">
@@ -489,7 +520,7 @@ function UnitLessons({ unit, learned, byId, next, results, passedTests, nav }: {
           <h3 className="unit-title">Unit {unit.n}: {unit.title}</h3>
           <p className="muted small">{unit.blurb}</p>
         </div>
-        <span className="muted small tabular unit-count">{open ? `${learnedIn}/${total} learned` : <><Lock size={12} className="inline-icon" /> Pass the Unit {prev.n} test to open</>}</span>
+        <span className="muted small tabular unit-count">{open ? `${learnedIn}/${total} learned` : <><Lock size={12} className="inline-icon" /> Pass the {prevLabel} test to open</>}</span>
       </div>
       <div className="rows">
         {unit.lessons.map((l, i) => {
@@ -507,7 +538,7 @@ function UnitLessons({ unit, learned, byId, next, results, passedTests, nav }: {
               disabled={locked}
               style={{ '--i': i } as React.CSSProperties}
               onClick={() => nav({ name: 'lesson', rowId: l.id })}
-              title={locked ? (open ? 'Finish the earlier lessons first. No skipping, hotshot.' : `Pass the Unit ${prev.n} test first.`) : l.intro}
+              title={locked ? (open ? 'Finish the earlier lessons first. No skipping, hotshot.' : `Pass the ${prevLabel} test first.`) : l.intro}
             >
               {done && (
                 <span className={`score ${perfect ? 'perfect' : 'retry'}`}>

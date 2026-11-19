@@ -189,6 +189,7 @@ const buying = lesson('u3-buying', 'grammar', 'Put it together: buying a bag',
 
 export const UNIT3: Unit = {
   id: 'u3',
+  level: 'basic',
   n: 3,
   title: 'Shopping & numbers',
   canDo: 'point at things, count to 10,000 and buy them',

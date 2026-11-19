@@ -30,7 +30,7 @@ export const words = (lesson: string, group: WordGroup, ws: W[]): Word[] =>
 export type P = [jp: string, gloss: string, written?: string, romaji?: string, alt?: string[]]
 
 /** Particles say how they sound, not how they're spelled: は is "wa", を is "o", へ is "e". */
-export const PARTICLE_ROMAJI: Record<string, string> = { は: 'wa', の: 'no', か: 'ka', を: 'o', に: 'ni', へ: 'e', で: 'de', から: 'kara', まで: 'made', が: 'ga', と: 'to' }
+export const PARTICLE_ROMAJI: Record<string, string> = { は: 'wa', の: 'no', か: 'ka', を: 'o', に: 'ni', へ: 'e', で: 'de', から: 'kara', まで: 'made', が: 'ga', と: 'to', より: 'yori' }
 
 export const part = ([jp, gloss, written, romaji, alt]: P): Part =>
   PARTICLE_ROMAJI[jp]
@@ -50,6 +50,8 @@ export interface S {
   question?: boolean
   /** Trails off with … instead of 。 (the polite unfinished refusal: ちょっと…). */
   trails?: boolean
+  /** Particles dropped on purpose in casual speech: never used as builder decoys. */
+  dropped?: string[]
 }
 
 export const sentences = (lesson: string, ss: S[]): Sentence[] =>
@@ -61,6 +63,7 @@ export const sentences = (lesson: string, ss: S[]): Sentence[] =>
     lesson,
     ...(s.note ? { note: s.note } : {}),
     ...(s.orders ? { orders: s.orders } : {}),
+    ...(s.dropped ? { dropped: s.dropped } : {}),
     ...(s.question ? { end: '？' as const } : s.trails ? { end: '…' as const } : {}),
   }))
 

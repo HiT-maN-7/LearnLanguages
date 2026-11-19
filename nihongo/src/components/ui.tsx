@@ -1,6 +1,7 @@
 import { Info, Snail, Volume2 } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { RecordedVoice } from '../lib/audioKeys'
+import { useReading } from '../lib/reading'
 import { FACES, type Mood } from '../lib/sensei'
 import type { KanaFont } from '../lib/settings'
 import { speak } from '../lib/speech'
@@ -21,9 +22,11 @@ export function Hanko({ char, size = 'md' }: { char: string; size?: 'sm' | 'md' 
  * on hover / tap, so a beginner is never staring at characters they can't read.
  */
 export function Jp({ children, romaji, meaning }: { children: string; romaji: string; meaning: string }) {
+  // Inside an Intermediate lesson the romaji follows the reading setting; elsewhere it is always shown.
+  const mode = useReading().romaji
   return (
-    <span className="jp" tabIndex={0} data-tip={meaning} aria-label={`${children} (${romaji}): ${meaning}`}>
-      <ruby lang="ja">{children}<rt>{romaji}</rt></ruby>
+    <span className={`jp ${mode === 'tap' ? 'jp-tap' : ''}`} tabIndex={0} data-tip={meaning} aria-label={`${children} (${romaji}): ${meaning}`}>
+      {mode === 'hide' ? <span lang="ja">{children}</span> : <ruby lang="ja">{children}<rt>{romaji}</rt></ruby>}
     </span>
   )
 }

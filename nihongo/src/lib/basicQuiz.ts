@@ -71,7 +71,7 @@ const NEVER_DECOY = new Set(['わたし', 'あなた', 'でも', ...WORDS.filter
  * Particles that would sound acceptable in another particle's slot, so they can't be the "wrong" option:
  * "コーヒーは のみます" (contrast) is fine Japanese, so は is never the wrong answer for a を blank.
  */
-const PARTICLE_NOT_WRONG: Record<string, string[]> = { は: ['が'], が: ['は', 'か'], を: ['は', 'か'], に: ['は', 'か'], へ: ['は', 'か'], で: ['は', 'か'], の: ['は'], から: ['は', 'か'], まで: ['は', 'か'], と: ['は', 'か'] }
+const PARTICLE_NOT_WRONG: Record<string, string[]> = { は: ['が'], が: ['は', 'か'], を: ['は', 'か'], に: ['は', 'か'], へ: ['は', 'か'], で: ['は', 'か'], の: ['は'], から: ['は', 'か'], まで: ['は', 'か'], と: ['は', 'か'], より: ['は', 'か'] }
 
 /** Known particles that are definitely wrong in this slot. */
 const wrongParticles = (p: Part, known: string[]) => {
@@ -121,7 +121,7 @@ export function makeBasicQuestion(item: BasicItem, learned: Set<string>, mode?: 
   // sentences
   if (m === 'build') {
     const answer = item.parts.map(tileText)
-    const allowed = new Set(item.parts.flatMap(p => p.alt ?? []))
+    const allowed = new Set([...item.parts.flatMap(p => p.alt ?? []), ...(item.dropped ?? [])])
     const decoys: string[] = []
     const missingParticle = shuffle(knownParticles(learned)).find(p => !answer.includes(p) && !allowed.has(p))
     if (missingParticle) decoys.push(missingParticle)

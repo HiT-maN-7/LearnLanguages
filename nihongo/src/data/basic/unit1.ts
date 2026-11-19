@@ -166,6 +166,7 @@ const intro = lesson('u1-intro', 'grammar', 'Put it together: introduce yourself
 
 export const UNIT1: Unit = {
   id: 'u1',
+  level: 'basic',
   n: 1,
   title: 'Introducing yourself',
   canDo: 'introduce yourself in Japanese',

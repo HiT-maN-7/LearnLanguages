@@ -3,13 +3,15 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Rating } from 'ts-fsrs'
 import { ItemDetail } from '../components/basic'
 import { BasicQuiz, type AnswerResult } from '../components/BasicQuiz'
+import { ReadingProvider, RomajiToggle } from '../components/reading'
 import { formatWait, Furigana, Glyph, Sensei, SpeakButton, StatTile } from '../components/ui'
-import { basicLesson, nextBasicLesson, unitOf, UNITS, unitTestId, type BasicItem } from '../data/basic'
+import { basicLesson, LEVEL_NAME, nextBasicLesson, unitLabel, unitOf, UNITS, unitTestId, type BasicItem } from '../data/basic'
 import { audioFor, itemLabel, lessonRef, studyItem, type StudyItem } from '../data/items'
 import { ALL_KANA, nextRow, rowOf, type Kana } from '../data/kana'
 import { api, invalidate, useData } from '../lib/api'
 import { basicPrompt, makeBasicQuestion, questionAudio, type BasicQuestion } from '../lib/basicQuiz'
 import { checkTyped, isConfusable, makeQuestion, shuffle, type Question } from '../lib/quiz'
+import { levelOfItem, resolveReading } from '../lib/reading'
 import { say, type Mood } from '../lib/sensei'
 import { getSettings, updateSettings, useSettings, type KanaFont } from '../lib/settings'
 import { preload, speak } from '../lib/speech'
@@ -63,9 +65,9 @@ const FONTS: KanaFont[] = ['textbook', 'mincho', 'gothic']
 const AUTO_ADVANCE_MS = 1100
 
 /** "わたし (watashi): I, me" — what Sensei names as the right answer. */
-function answerLabel(i: StudyItem): string {
+function answerLabel(i: StudyItem, withRomaji = true): string {
   if (i.type === 'kana') return `${i.kana.kana} (${i.kana.romaji})`
-  if (i.type === 'word') return `${i.kana} (${i.romaji}): ${i.meaning}`
+  if (i.type === 'word') return withRomaji ? `${i.kana} (${i.romaji}): ${i.meaning}` : `${i.kana}: ${i.meaning}`
   if (i.type === 'kanji') return `${i.char}: ${i.meaning}`
   return 'the one below'
 }
@@ -83,6 +85,8 @@ export function Review({ ids, practice, exam, unit, rowId, nav }: { ids?: string
   const [fb, setFb] = useState<Feedback | null>(null)
   const [results, setResults] = useState<{ item: StudyItem; correct: boolean }[]>([])
   const [saveError, setSaveError] = useState<string | null>(null)
+  // The eye button: show romaji for now, whatever the setting says.
+  const [peek, setPeek] = useState(false)
 
   const queueRef = useRef<Item[]>([])
   const learned = useRef(new Set<string>())
@@ -174,17 +178,19 @@ export function Review({ ids, practice, exam, unit, rowId, nav }: { ids?: string
 
     let line: string
     let mood: Mood
+    // Sensei names the answer with romaji only where romaji is on.
+    const withRomaji = peek || target.type === 'kana' || resolveReading(settings, levelOfItem(target)).romaji === 'show'
     if (r.correct) {
       line = say(rating === Rating.Easy ? 'fast' : 'correct', settings.roast)
       mood = rating === Rating.Easy ? 'shocked' : 'proud'
     } else if (r.confusedWith) {
-      line = say('confused', settings.roast, { given: r.confusedWith, answer: answerLabel(target) })
+      line = say('confused', settings.roast, { given: r.confusedWith, answer: answerLabel(target, withRomaji) })
       mood = 'shocked'
     } else if (target.type === 'sentence') {
       line = say('wrongSee', settings.roast)
       mood = 'disappointed'
     } else {
-      line = say('wrong', settings.roast, { answer: answerLabel(target) })
+      line = say('wrong', settings.roast, { answer: answerLabel(target, withRomaji) })
       mood = 'disappointed'
     }
 
@@ -239,7 +245,11 @@ export function Review({ ids, practice, exam, unit, rowId, nav }: { ids?: string
     const pct = right / results.length
     const passMark = exam ? EXAM_PASS : unit ? unitOf(unit)!.test.pass : 1
     const passed = pct >= passMark
-    const kind = exam ? (passed ? 'examPass' : 'examFail') : unit ? (passed ? 'unitPass' : 'unitFail') : pct === 1 ? 'sessionPerfect' : pct >= 0.75 ? 'sessionGood' : 'sessionBad'
+    // Passing the last unit of a level gets its own line ("Basic complete").
+    const u = unit ? unitOf(unit)! : undefined
+    const after = u ? UNITS[UNITS.indexOf(u) + 1] : undefined
+    const levelPass = u && after?.level !== u.level ? (u.level === 'basic' ? 'basicComplete' : 'intermediateComplete') : 'unitPass'
+    const kind = exam ? (passed ? 'examPass' : 'examFail') : unit ? (passed ? levelPass : 'unitFail') : pct === 1 ? 'sessionPerfect' : pct >= 0.75 ? 'sessionGood' : 'sessionBad'
     const mood: Mood = test ? (passed ? 'proud' : 'disappointed') : pct === 1 ? 'proud' : pct >= 0.75 ? 'smug' : 'disappointed'
     return { right, pct, passed, passMark, line: say(kind, settings.roast), mood, missed: results.filter(r => !r.correct).map(r => r.item) }
   }, [phase, results, settings.roast, exam, unit, test])
@@ -278,7 +288,7 @@ export function Review({ ids, practice, exam, unit, rowId, nav }: { ids?: string
     return (
       <div className="page narrow">
         <div className="page-title">
-          <span className="eyebrow">{u ? `Basic · Unit ${u.n}` : 'Beginner · Final'}</span>
+          <span className="eyebrow">{u ? `${LEVEL_NAME[u.level]} · Unit ${u.n}` : 'Beginner · Final'}</span>
           <h1>{u ? `Unit ${u.n} test: ${u.title}` : 'Graduation exam'}</h1>
         </div>
         <Sensei mood="smug" line={say(u ? 'unitTestIntro' : 'examIntro', settings.roast)} />
@@ -325,16 +335,17 @@ export function Review({ ids, practice, exam, unit, rowId, nav }: { ids?: string
       )
     }
     const u = unit ? unitOf(unit) : undefined
+    const nextUnit = u ? UNITS[UNITS.indexOf(u) + 1] : undefined
     const lessonTitle = rowId ? lessonRef(rowId)?.title ?? '' : ''
     return (
       <div className="page narrow">
         <div className="page-title">
-          <span className="eyebrow">{exam ? 'Graduation exam' : u ? `Unit ${u.n} test` : rowId ? `Lesson quiz · ${lessonTitle}` : practice ? 'Practice' : 'Review session'}</span>
+          <span className="eyebrow">{exam ? 'Graduation exam' : u ? `${unitLabel(u)} test` : rowId ? `Lesson quiz · ${lessonTitle}` : practice ? 'Practice' : 'Review session'}</span>
           <h1>
             {exam
               ? summary.passed ? <><Trophy size={30} className="inline-icon" /> Beginner complete.</> : 'Not yet.'
               : u
-                ? summary.passed ? <><Trophy size={30} className="inline-icon" /> Unit {u.n} passed.</> : 'Not yet.'
+                ? summary.passed ? <><Trophy size={30} className="inline-icon" /> {nextUnit?.level === u.level ? `${unitLabel(u)} passed.` : `${LEVEL_NAME[u.level]} complete.`}</> : 'Not yet.'
                 : summary.pct === 1 ? 'Flawless.' : summary.pct >= 0.75 ? 'Not bad.' : 'Well. That happened.'}
           </h1>
         </div>
@@ -365,9 +376,14 @@ export function Review({ ids, practice, exam, unit, rowId, nav }: { ids?: string
         )}
         {rowId ? (
           <LessonActions rowId={rowId} pct={summary.pct} learnedIds={nextUp?.learnedIds} ids={queueRef.current.filter(i => !i.retry).map(i => i.item.id)} nav={nav} />
-        ) : u && summary.passed && UNITS[UNITS.indexOf(u) + 1] ? (
+        ) : u && summary.passed && nextUnit ? (
           <div className="actions">
-            <button className="btn primary" onClick={() => nav({ name: 'lesson', rowId: UNITS[UNITS.indexOf(u) + 1].lessons[0].id })}><Sparkles size={17} /> Start Unit {u.n + 1}: {UNITS[UNITS.indexOf(u) + 1].title}</button>
+            <button className="btn primary" onClick={() => {
+              if (nextUnit.level !== u.level) updateSettings({ homeDeck: nextUnit.level })
+              nav({ name: 'lesson', rowId: nextUnit.lessons[0].id })
+            }}>
+              <Sparkles size={17} /> {nextUnit.level === u.level ? `Start Unit ${nextUnit.n}` : `Start ${LEVEL_NAME[nextUnit.level]}: Unit ${nextUnit.n}`}: {nextUnit.title}
+            </button>
             <button className="btn secondary" onClick={() => nav({ name: 'home' })}><HomeIcon size={17} /> Home</button>
           </div>
         ) : exam && summary.passed ? (
@@ -389,8 +405,10 @@ export function Review({ ids, practice, exam, unit, rowId, nav }: { ids?: string
   const target = queueRef.current[pos].item
   const revealed = phase === 'feedback'
   const eyebrow = q.kind === 'kana' ? KANA_PROMPTS[q.q.mode] : basicPrompt(q.q)
+  const level = target.type === 'kana' ? undefined : levelOfItem(target)
 
   return (
+    <ReadingProvider level={level} peek={peek}>
     <div className="page quiz">
       <div className="quiz-top">
         <button className="icon-btn" onClick={() => nav({ name: 'home' })} aria-label="Quit session" title="Quit"><X size={20} /></button>
@@ -398,6 +416,7 @@ export function Review({ ids, practice, exam, unit, rowId, nav }: { ids?: string
           <div style={{ width: `${(pos / queue.length) * 100}%` }} />
         </div>
         <span className="muted small tabular">{practice && <Target size={13} className="inline-icon" />}{test && <GraduationCap size={13} className="inline-icon" />} {Math.min(pos + 1, queue.length)}/{queue.length}</span>
+        {target.type !== 'kana' && <RomajiToggle level={level} peek={peek} setPeek={setPeek} />}
       </div>
 
       <div className={`quiz-card card ${revealed ? (fb?.correct ? 'right' : 'wrong') : ''}`} key={pos} data-item={target.id}>
@@ -418,6 +437,7 @@ export function Review({ ids, practice, exam, unit, rowId, nav }: { ids?: string
       )}
       {saveError && <p className="error-text">Couldn't save that answer: {saveError}</p>}
     </div>
+    </ReadingProvider>
   )
 }
 
@@ -553,7 +573,7 @@ function LessonActions({ rowId, pct, ids, learnedIds, nav }: { rowId: string; pc
       {next && next.id !== rowId ? (
         <button className="btn primary" onClick={() => nav({ name: 'lesson', rowId: next.id })}><Sparkles size={17} /> Next lesson: {nextTitle}</button>
       ) : unitDone ? (
-        <button className="btn primary" onClick={() => nav({ name: 'review', unit: basic.unit })}><GraduationCap size={17} /> Take the Unit {unitOf(basic.unit)!.n} test</button>
+        <button className="btn primary" onClick={() => nav({ name: 'review', unit: basic.unit })}><GraduationCap size={17} /> Take the {unitLabel(unitOf(basic.unit)!)} test</button>
       ) : null}
       <button className={`btn ${next || unitDone ? 'secondary' : 'primary'}`} onClick={() => nav({ name: 'home' })}><HomeIcon size={17} /> Home</button>
     </div>

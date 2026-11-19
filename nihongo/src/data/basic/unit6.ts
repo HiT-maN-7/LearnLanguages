@@ -183,6 +183,7 @@ const cat = lesson('u6-cat', 'grammar', 'Put it together: where is the cat?',
 
 export const UNIT6: Unit = {
   id: 'u6',
+  level: 'basic',
   n: 6,
   title: 'Existence & places',
   canDo: 'say what is where, who is there, and talk about your family',

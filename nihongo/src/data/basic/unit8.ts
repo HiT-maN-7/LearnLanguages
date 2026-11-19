@@ -158,6 +158,7 @@ const classroom = lesson('u8-class', 'grammar', 'Put it together: in class',
 
 export const UNIT8: Unit = {
   id: 'u8',
+  level: 'basic',
   n: 8,
   title: 'Requests: the て-form',
   canDo: 'ask people to do things, say what is happening now, and chain actions together',

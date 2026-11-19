@@ -27,10 +27,14 @@ export interface Settings {
   /** Beginner graduation exam: when it was passed, and the best score (0..1). */
   beginnerPassedAt: string | null
   beginnerBest: number
-  /** Last-picked lessons tab on Home: a kana script, or the Basic level. */
-  homeDeck: 'hiragana' | 'katakana' | 'basic'
+  /** Last-picked lessons tab on Home: a kana script, or a unit-based level. */
+  homeDeck: 'hiragana' | 'katakana' | 'basic' | 'intermediate'
   /** New-account welcome card on Home has been closed. */
   welcomeDismissed: boolean
+  /** Romaji in lessons and quizzes. 'auto' = shown in Basic, tap-to-reveal from Intermediate. Kana lessons always show it. */
+  romaji: 'auto' | 'show' | 'tap' | 'hide'
+  /** How sentences are written. 'auto' = kana in Basic, kanji with furigana from Intermediate. */
+  script: 'auto' | 'kana' | 'kanji'
 }
 
 const KEY = 'nihongo.settings'
@@ -50,6 +54,8 @@ export const DEFAULTS: Settings = {
   beginnerBest: 0,
   homeDeck: 'hiragana',
   welcomeDismissed: false,
+  romaji: 'auto',
+  script: 'auto',
 }
 
 /** Settings are cached per account on this device; before login only the theme matters. */
