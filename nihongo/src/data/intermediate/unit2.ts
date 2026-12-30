@@ -186,6 +186,223 @@ const kanjiLesson = lesson('i2-kanji', 'kanji', 'Kanji: now, every, week, year, 
       'On the left, the "walking person" from {待|matsu|wait}. On the right, a thread and dragging feet. Someone trailing behind, arriving after everyone else. Probably you, to this lesson.'),
   ])
 
+// ---------- N4 top-up: counters, dates, durations, time words ----------
+
+const things = lesson('i2-v1', 'vocab', 'Words: counting things (ひとつ to とお)',
+  'Japanese has a second set of numbers just for counting things: apples, cups, ideas, problems. When you don\'t know the right counter, these work for almost anything. Sensei\'s favourite safety net.',
+  words('i2-v1', 'counter', [
+    { id: 'hitotsu', kana: 'ひとつ', written: '一つ', meaning: '1 thing', note: 'The all-purpose counter: {りんごを ひとつ ください|ringo o hitotsu kudasai|one apple, please}. Forget the proper counter and ひとつ, ふたつ, みっつ will still get you through most shops.' },
+    { id: 'futatsu', kana: 'ふたつ', written: '二つ', meaning: '2 things', note: 'The ふた is the same as in {ふたり|futari|2 people}. Same family, different job.' },
+    { id: 'mittsu', kana: 'みっつ', written: '三つ', meaning: '3 things', note: 'Small っ: *みっつ*, with a tiny pause before つ. Say みつ and you have asked for honey.' },
+    { id: 'yottsu', kana: 'よっつ', written: '四つ', meaning: '4 things', note: 'Small っ again: *よっつ*, not よんつ. Four doing its own thing, as usual.' },
+    { id: 'itsutsu', kana: 'いつつ', written: '五つ', meaning: '5 things', note: '*いつつ*: three syllables, no small っ. The odd one out in the middle of the list.' },
+    { id: 'muttsu', kana: 'むっつ', written: '六つ', meaning: '6 things', note: '*むっつ*, with the small っ. Nothing like ろく. This list is its own little language.' },
+    { id: 'nanatsu', kana: 'ななつ', written: '七つ', meaning: '7 things', note: 'なな + つ. Finally, one that sounds like the number you already know.' },
+    { id: 'yattsu', kana: 'やっつ', written: '八つ', meaning: '8 things', note: '*やっつ*. Do not mix it up with よっつ (4). Sensei has seen people order four coffees and get eight.' },
+    { id: 'kokonotsu', kana: 'ここのつ', written: '九つ', meaning: '9 things', note: 'The longest one: *ここのつ*. Four syllables to say nine. Efficiency was not the goal.' },
+    { id: 'too', kana: 'とお', written: '十', meaning: '10 things', note: 'Ten is just *とお*, no つ at all, with a long お. After ten, use the normal numbers: {じゅういち|juuichi|11}.' },
+    { id: 'ikutsu', kana: 'いくつ', meaning: 'how many things?; how old?', note: 'Answer with ひとつ, ふたつ… It also asks a child\'s age: {いくつ？|ikutsu?|how old are you?}. Adults get the politer {おいくつですか|oikutsu desu ka|may I ask your age?}.' },
+  ]))
+
+const shapes = lesson('i2-v2', 'vocab', 'Words: flat and long things (まい, ほん)',
+  'Japanese counts things by their shape. Flat things (paper, shirts, plates, tickets) take まい. Long, thin things (pens, bottles, umbrellas) take ほん. ほん changes its sound with the number, so this lesson is mostly about surviving that.',
+  words('i2-v2', 'counter', [
+    { id: 'ichimai', kana: 'いちまい', written: '一枚', meaning: '1 flat thing (sheet, shirt, ticket)', note: 'Flat things: paper, shirts, plates, tickets. {きっぷを いちまい|kippu o ichimai|one ticket}. Regular: number + まい, no surprises.' },
+    { id: 'nimai', kana: 'にまい', written: '二枚', meaning: '2 flat things', note: 'に + まい. {シャツを にまい かった|shatsu o nimai katta|I bought two shirts}.' },
+    { id: 'sanmai', kana: 'さんまい', written: '三枚', meaning: '3 flat things', note: 'さん + まい. Before ま, the ん sounds like an m: sammai.' },
+    { id: 'nanmai', kana: 'なんまい', written: '何枚', meaning: 'how many flat things?', note: 'How many sheets, tickets, plates? Answer with the same counter: いちまい, にまい…' },
+    { id: 'ippon', kana: 'いっぽん', written: '一本', meaning: '1 long thing (pen, bottle, umbrella)', note: 'Long, thin things: pens, bottles, umbrellas, trees, even films. いち + ほん squashes to *いっぽん*: small っ, and ほ turns into ぽ.' },
+    { id: 'nihon-long', kana: 'にほん', written: '二本', meaning: '2 long things', note: 'Sounds exactly like {にほん|nihon|Japan}. Two bottles are not a country. Context, as ever.' },
+    { id: 'sanbon', kana: 'さんぼん', written: '三本', meaning: '3 long things', note: 'After さん, ほん softens to *ぼん*. The same trick as {さんびゃく|sanbyaku|300}.' },
+    { id: 'roppon', kana: 'ろっぽん', written: '六本', meaning: '6 long things', note: 'ろく + ほん squashes to *ろっぽん*, like {ろっぴゃく|roppyaku|600}. Eight does it too: はっぽん.' },
+    { id: 'juppon', kana: 'じゅっぽん', written: '十本', meaning: '10 long things', note: 'じゅう + ほん → *じゅっぽん*, just like {じゅっぷん|juppun|10 minutes}.' },
+    { id: 'nanbon', kana: 'なんぼん', written: '何本', meaning: 'how many long things?', note: '*なんぼん*, with the soft ぼ of さんぼん. {ビール なんぼん？|biiru nanbon?|how many beers?}: the classic party question.' },
+  ]))
+
+const more = lesson('i2-v3', 'vocab', 'Words: books, small things, animals, machines',
+  'Four more counters for every bookshop, market and pet shop: さつ for books, こ for small round things, ひき for small animals, だい for machines. The sound changes follow the ほん patterns, so you are halfway there already.',
+  words('i2-v3', 'counter', [
+    { id: 'issatsu', kana: 'いっさつ', written: '一冊', meaning: '1 book (or magazine)', note: 'Bound things: books, magazines, notebooks. いち + さつ → *いっさつ*.' },
+    { id: 'nisatsu', kana: 'にさつ', written: '二冊', meaning: '2 books', note: 'に + さつ. No surprises. Enjoy it while it lasts.' },
+    { id: 'nansatsu', kana: 'なんさつ', written: '何冊', meaning: 'how many books?', note: '{ほんを なんさつ よんだ？|hon o nansatsu yonda?|how many books did you read?} Sensei asks this every summer. The answer is always disappointing.' },
+    { id: 'ikko', kana: 'いっこ', written: '一個', meaning: '1 small object (apple, egg)', note: 'Small, roundish things: apples, eggs, sweets, erasers. いち + こ → *いっこ*.' },
+    { id: 'nanko', kana: 'なんこ', written: '何個', meaning: 'how many small objects?', note: '{たまご なんこ？|tamago nanko?|how many eggs?} ひとつ, ふたつ works for these too, and sounds a little softer.' },
+    { id: 'ippiki', kana: 'いっぴき', written: '一匹', meaning: '1 small animal (cat, dog, fish)', note: 'Small animals: cats, dogs, fish, insects. いち + ひき → *いっぴき*. Cows and horses get a different counter, so leave them out of this.' },
+    { id: 'sanbiki', kana: 'さんびき', written: '三匹', meaning: '3 small animals', note: 'After さん, ひき softens to *びき*. Same habit as さんぼん.' },
+    { id: 'nanbiki', kana: 'なんびき', written: '何匹', meaning: 'how many small animals?', note: '{ねこ なんびき いる？|neko nanbiki iru?|how many cats have you got?} The honest answer is never "enough".' },
+    { id: 'ichidai', kana: 'いちだい', written: '一台', meaning: '1 machine (car, TV, computer)', note: 'Machines and vehicles: cars, bikes, TVs, computers. Regular: いち + だい, no squashing. A rare mercy.' },
+    { id: 'nandai', kana: 'なんだい', written: '何台', meaning: 'how many machines?', note: 'How many cars, how many computers? *なんだい*, perfectly regular.' },
+  ]))
+
+const months = lesson('i2-v4', 'vocab', 'Words: the months',
+  'Japanese months have no names, only numbers: month one, month two… Twelve words, almost nothing to memorise. Except three. There are always three.',
+  words('i2-v4', 'calendar', [
+    { id: 'ichigatsu', kana: 'いちがつ', written: '一月', meaning: 'January', note: 'いち + がつ (month). Literally "month one".' },
+    { id: 'nigatsu', kana: 'にがつ', written: '二月', meaning: 'February', note: 'Month two. You are getting the hang of this.' },
+    { id: 'sangatsu', kana: 'さんがつ', written: '三月', meaning: 'March', note: 'Month three. The cherry blossoms are nearly here.' },
+    { id: 'shigatsu', kana: 'しがつ', written: '四月', meaning: 'April', note: 'Trap one: *しがつ*, not よんがつ. Four uses its old reading し. April is when the Japanese school and work year begins.' },
+    { id: 'gogatsu', kana: 'ごがつ', written: '五月', meaning: 'May', note: 'Month five. Early May is Golden Week: a string of holidays, everyone travels, everything is full.' },
+    { id: 'rokugatsu', kana: 'ろくがつ', written: '六月', meaning: 'June', note: 'Month six, the rainy season. Plain ろく, no small っ here.' },
+    { id: 'shichigatsu', kana: 'しちがつ', written: '七月', meaning: 'July', note: 'Trap two: *しちがつ*, not なながつ. Seven\'s old reading しち.' },
+    { id: 'hachigatsu', kana: 'はちがつ', written: '八月', meaning: 'August', note: 'Month eight. Hot. Very hot. At least はち behaves.' },
+    { id: 'kugatsu', kana: 'くがつ', written: '九月', meaning: 'September', note: 'Trap three: *くがつ*, not きゅうがつ. Nine\'s short reading く, as in {くじ|kuji|9:00}.' },
+    { id: 'juugatsu', kana: 'じゅうがつ', written: '十月', meaning: 'October', note: 'Month ten. Long vowel: じゅう.' },
+    { id: 'juuichigatsu', kana: 'じゅういちがつ', written: '十一月', meaning: 'November', note: 'Ten-one month. Japanese maths, honest as ever.' },
+    { id: 'juunigatsu', kana: 'じゅうにがつ', written: '十二月', meaning: 'December', note: 'Ten-two month. The year is ending, and so is this list.' },
+  ]))
+
+const dates = lesson('i2-v5', 'vocab', 'Words: dates, 1st to 10th',
+  'The first ten days of the month are the trickiest numbers in Japanese: they use the old counting words from ひとつ, ふたつ. The good news: from the 2nd on, each one also means that many days. Two words for the price of one.',
+  words('i2-v5', 'calendar', [
+    { id: 'tsuitachi', kana: 'ついたち', written: '一日', tts: 'ついたち', meaning: '1st (of the month)', note: 'No number in sight: *ついたち* is its own word. {いちにち|ichinichi|one day} is spelled the same, {一日|tsuitachi / ichinichi|the 1st / one day}, but means a day long.' },
+    { id: 'futsuka', kana: 'ふつか', written: '二日', tts: 'ふつか', meaning: '2nd (of the month); 2 days', note: 'Close to {ふたつ|futatsu|2 things}. Also "two days": {ふつか やすむ|futsuka yasumu|take two days off}.' },
+    { id: 'mikka', kana: 'みっか', written: '三日', tts: 'みっか', meaning: '3rd (of the month); 3 days', note: 'Small っ: *みっか*, like {みっつ|mittsu|3 things}.' },
+    { id: 'yokka', kana: 'よっか', written: '四日', tts: 'よっか', meaning: '4th (of the month); 4 days', note: '*よっか*, short and snappy. {ようか|youka|the 8th} is four days later. One long vowel decides when you turn up.' },
+    { id: 'itsuka-date', kana: 'いつか', written: '五日', tts: 'いつか', meaning: '5th (of the month); 5 days', note: 'Like {いつつ|itsutsu|5 things}. The same sound also means "someday", so pin down which one your friend meant.' },
+    { id: 'muika', kana: 'むいか', written: '六日', tts: 'むいか', meaning: '6th (of the month); 6 days', note: '*むいか*: no small っ here, unlike むっつ. Just to keep you awake.' },
+    { id: 'nanoka', kana: 'なのか', written: '七日', tts: 'なのか', meaning: '7th (of the month); 7 days', note: '*なのか*, from なな. Not ななか, and not しちにち.' },
+    { id: 'youka', kana: 'ようか', written: '八日', tts: 'ようか', meaning: '8th (of the month); 8 days', note: '*ようか*, with a long よう. Say it short and you have the 4th.' },
+    { id: 'kokonoka', kana: 'ここのか', written: '九日', tts: 'ここのか', meaning: '9th (of the month); 9 days', note: 'From {ここのつ|kokonotsu|9 things}: drop the つ, add か.' },
+    { id: 'tooka', kana: 'とおか', written: '十日', tts: 'とおか', meaning: '10th (of the month); 10 days', note: 'とお + か. After this, dates go back to normal numbers + にち. Mostly.' },
+  ]))
+
+const moreDates = lesson('i2-v6', 'vocab', 'Words: more dates, and asking when',
+  'From the 11th, a date is just number + にち: {じゅういちにち|juuichinichi|the 11th}. Mostly. Four and nine keep causing trouble, and the 20th is a word all of its own.',
+  [
+    ...words('i2-v6', 'calendar', [
+      { id: 'juuichinichi', kana: 'じゅういちにち', written: '十一日', tts: 'じゅういちにち', meaning: '11th (of the month)', note: 'The normal pattern starts here: number + にち. Also "eleven days".' },
+      { id: 'juuyokka', kana: 'じゅうよっか', written: '十四日', tts: 'じゅうよっか', meaning: '14th (of the month)', note: 'Dates ending in four end in *よっか*, never よんにち. Valentine\'s Day is {にがつ じゅうよっか|nigatsu juuyokka|February 14th}.' },
+      { id: 'juukunichi', kana: 'じゅうくにち', written: '十九日', tts: 'じゅうくにち', meaning: '19th (of the month)', note: 'Nine in dates is *く*: じゅうくにち, not じゅうきゅうにち. The same く as in {くがつ|kugatsu|September}.' },
+      { id: 'hatsuka', kana: 'はつか', written: '二十日', tts: 'はつか', meaning: '20th (of the month); 20 days', note: 'Not にじゅうにち: the 20th is *はつか*, a word all of its own. Nothing else looks like it. Just accept it.' },
+      { id: 'nijuuyokka', kana: 'にじゅうよっか', written: '二十四日', tts: 'にじゅうよっか', meaning: '24th (of the month)', note: 'Four strikes again: にじゅう*よっか*. Christmas Eve is {じゅうにがつ にじゅうよっか|juunigatsu nijuuyokka|December 24th}.' },
+      { id: 'sanjuunichi', kana: 'さんじゅうにち', written: '三十日', tts: 'さんじゅうにち', meaning: '30th (of the month)', note: 'Back to normal: さんじゅう + にち. The month is nearly over, and so is the trouble.' },
+      { id: 'nannichi', kana: 'なんにち', written: '何日', tts: 'なんにち', meaning: 'what date?; how many days?', note: '{きょうは なんにち？|kyou wa nannichi?|what\'s the date today?} Also "how many days": {なんにち やすむ？|nannichi yasumu?|how many days are you taking off?}' },
+      { id: 'nangatsu', kana: 'なんがつ', written: '何月', meaning: 'what month?', note: '{たんじょうびは なんがつ？|tanjoubi wa nangatsu?|what month is your birthday?} Japanese puts the month first, then the day: しがつ はつか, April 20th.' },
+    ]),
+    ...words('i2-v6', 'question', [
+      { id: 'itsu', kana: 'いつ', meaning: 'when?', note: 'The all-purpose "when": {いつ いく？|itsu iku?|when are you going?} No に after it, unlike a real date: {はつかに いく|hatsuka ni iku|I\'m going on the 20th}.' },
+    ]),
+  ])
+
+const howLong = lesson('i2-v7', 'vocab', 'Words: how long?',
+  'Durations: an hour, two weeks, three months. Most of them add one small piece to a word you know: かん for hours and weeks, かげつ for months. Years just take ねん, no extra piece.',
+  [
+    ...words('i2-v7', 'time', [
+      { id: 'jikan', kana: 'じかん', written: '時間', meaning: 'time', note: 'Time itself: {じかんが ない|jikan ga nai|there\'s no time}. Sensei hears this a lot, usually about homework.' },
+    ]),
+    ...words('i2-v7', 'clock', [
+      { id: 'ichijikan', kana: 'いちじかん', written: '一時間', meaning: '1 hour (how long)', note: 'Clock time + かん = a length of time. {いちじ|ichiji|1:00} is a moment, いちじかん lasts. Mix them up and your one-hour meeting starts at one.' },
+      { id: 'nanjikan', kana: 'なんじかん', written: '何時間', meaning: 'how many hours?', note: '{なんじかん ねた？|nanjikan neta?|how many hours did you sleep?} Not {なんじ|nanji|what time?}: that asks when, this asks how long.' },
+    ]),
+    ...words('i2-v7', 'calendar', [
+      { id: 'ichinichi', kana: 'いちにち', written: '一日', tts: 'いちにち', meaning: '1 day (how long)', note: 'One day long: {いちにち いちじかん|ichinichi ichijikan|an hour a day}. Same spelling as {ついたち|tsuitachi|the 1st}, so let the context decide.' },
+      { id: 'isshuukan', kana: 'いっしゅうかん', written: '一週間', meaning: '1 week (how long)', note: '{しゅう|shuu|week} + かん: a week long. いち squashes to *いっ*: いっしゅうかん.' },
+      { id: 'nishuukan', kana: 'にしゅうかん', written: '二週間', meaning: '2 weeks', note: 'に + しゅうかん. {にしゅうかん やすむ|nishuukan yasumu|take two weeks off}. Sensei can only dream.' },
+      { id: 'ikkagetsu', kana: 'いっかげつ', written: '一か月', meaning: '1 month (how long)', note: 'A month long: *いっかげつ*. Not {いちがつ|ichigatsu|January}: one is any month, the other is a specific, cold one.' },
+      { id: 'sankagetsu', kana: 'さんかげつ', written: '三か月', meaning: '3 months', note: 'さん + かげつ. {さんがつ|sangatsu|March} is one month; さんかげつ is three of them.' },
+      { id: 'ichinen', kana: 'いちねん', written: '一年', meaning: '1 year (how long)', note: 'Years need no extra piece: いちねん is "one year". {いちねんに いちど|ichinen ni ichido|once a year}.' },
+      { id: 'nannen', kana: 'なんねん', written: '何年', meaning: 'how many years?; what year?', note: 'Both at once: {なんねん べんきょうした？|nannen benkyou shita?|how many years did you study?} and "what year was it?". Context sorts it out.' },
+    ]),
+  ])
+
+const dayParts = lesson('i2-v8', 'vocab', 'Words: from morning to night',
+  'The parts of the day, from this morning to last night. Like other time words, most of them need no particle: {けさ しちじに おきた|kesa shichiji ni okita|this morning I got up at seven}.',
+  words('i2-v8', 'time', [
+    { id: 'kesa', kana: 'けさ', written: '今朝', tts: 'けさ', meaning: 'this morning', note: 'Written {今|ima|now} + {朝|asa|morning} but read *けさ*. A special reading: learn it as one block, like {きょう|kyou|today}.' },
+    { id: 'maiasa', kana: 'まいあさ', written: '毎朝', meaning: 'every morning', note: 'まい + あさ: the morning cousin of {まいにち|mainichi|every day}. {まいあさ コーヒーを のむ|maiasa koohii o nomu|I drink coffee every morning}.' },
+    { id: 'hiru', kana: 'ひる', written: '昼', meaning: 'midday; lunch (casual)', note: 'The middle of the day. Casually it also means lunch: {ひる たべた？|hiru tabeta?|had lunch yet?}.' },
+    { id: 'hiruma', kana: 'ひるま', written: '昼間', meaning: 'daytime', note: 'The light part of the day, from morning till evening: {ひるまは しずか|hiruma wa shizuka|it\'s quiet in the daytime}.' },
+    { id: 'hiruyasumi', kana: 'ひるやすみ', written: '昼休み', meaning: 'lunch break', note: 'ひる + やすみ (rest): the best hour of any school or office day.' },
+    { id: 'yuugata', kana: 'ゆうがた', written: '夕方', meaning: 'early evening, dusk', note: 'From late afternoon until it gets dark, before {よる|yoru|night}. {ゆうがた かえる|yuugata kaeru|I\'ll be home this evening}.' },
+    { id: 'konya', kana: 'こんや', written: '今夜', meaning: 'tonight', note: 'Written {今|ima|now} + {夜|yoru|night}: this very night. A touch more written than {こんばん|konban|this evening}, but you will hear both.' },
+    { id: 'yuube', kana: 'ゆうべ', meaning: 'last night', note: 'Last night, usually written in kana. {ゆうべ ねなかった|yuube nenakatta|I didn\'t sleep last night}. Sensei can tell.' },
+    { id: 'maiban', kana: 'まいばん', written: '毎晩', meaning: 'every night', note: 'まい + ばん (evening). That ばん is the one hiding in {こんばんは|konbanwa|good evening}. Mystery solved.' },
+  ]))
+
+const lastNext = lesson('i2-v9', 'vocab', 'Words: last, this, next',
+  'Last week, this month, next month, last year. Three little prefixes do most of the work: せん (last), こん (this), らい (next). You met こん and らい with weeks already. Years, as usual, refuse to cooperate.',
+  words('i2-v9', 'time', [
+    { id: 'senshuu', kana: 'せんしゅう', written: '先週', meaning: 'last week', note: 'せん (before) + しゅう (week). The partner of {こんしゅう|konshuu|this week} and {らいしゅう|raishuu|next week}.' },
+    { id: 'sengetsu', kana: 'せんげつ', written: '先月', meaning: 'last month', note: 'せん + げつ. Month is げつ here, as in {げつようび|getsuyoubi|Monday}, not the がつ of the month names.' },
+    { id: 'kongetsu', kana: 'こんげつ', written: '今月', meaning: 'this month', note: 'こん + げつ, the same pattern as こんしゅう.' },
+    { id: 'raigetsu', kana: 'らいげつ', written: '来月', meaning: 'next month', note: 'らい + げつ: the month that is coming.' },
+    { id: 'maitsuki', kana: 'まいつき', written: '毎月', meaning: 'every month', note: 'まい + つき (moon, month). Yes, つき, not げつ. Consistency is for other languages.' },
+    { id: 'kyonen', kana: 'きょねん', written: '去年', meaning: 'last year', note: 'The odd one out: not せんねん, which means a thousand years. Last year is *きょねん*, the year that has gone.' },
+    { id: 'maitoshi', kana: 'まいとし', written: '毎年', alt: ['mainen'], meaning: 'every year', note: 'まい + とし (year). まいねん is also correct and means the same thing.' },
+    { id: 'ototoi', kana: 'おととい', meaning: 'the day before yesterday', note: 'The day before {きのう|kinou|yesterday}. Usually written in kana in everyday writing.' },
+    { id: 'asatte', kana: 'あさって', meaning: 'the day after tomorrow', note: 'The day after {あした|ashita|tomorrow}. Perfect for promises: {あさって する|asatte suru|I\'ll do it the day after tomorrow}. Sensei has heard that one before.' },
+    { id: 'saikin', kana: 'さいきん', written: '最近', meaning: 'recently, lately', note: '{さいきん いそがしい|saikin isogashii|I\'ve been busy lately}. The all-purpose excuse for not calling.' },
+  ]))
+
+const kanji2 = kanjiFor('i2-kj2')
+const numbersKanji = lesson('i2-kj2', 'kanji', 'Kanji: four to nine',
+  'You know {一|ichi|one}, {二|ni|two}, {三|san|three} and {十|juu|ten}. Here is the rest of the set. Each one has several readings, and the counters, months and dates in this unit have already shown you nearly all of them.',
+  [
+    kanji2('四', 'four', [{ kana: 'よっ', where: 'in {四つ|yottsu|4 things} and {四日|yokka|the 4th}' }, { kana: 'し', where: 'in {四月|shigatsu|April}' }],
+      [{ written: '四つ', kana: 'よっつ', meaning: '4 things' }, { written: '四日', kana: 'よっか', meaning: '4th (of the month)' }, { written: '四月', kana: 'しがつ', meaning: 'April' }],
+      'A box with two little legs inside, trying to get out. Four walls, four corners, and something in there that wants to leave.'),
+    kanji2('五', 'five', [{ kana: 'いつ', where: 'in {五つ|itsutsu|5 things} and {五日|itsuka|the 5th}' }, { kana: 'ご', where: 'in {五月|gogatsu|May}, and alone: five' }],
+      [{ written: '五つ', kana: 'いつつ', meaning: '5 things' }, { written: '五日', kana: 'いつか', meaning: '5th (of the month)' }, { written: '五月', kana: 'ごがつ', meaning: 'May' }],
+      'A lid on top, a floor at the bottom, and a zigzag holding them apart. Squint at the middle and you can almost see a 5.'),
+    kanji2('六', 'six', [{ kana: 'むっ', where: 'in {六つ|muttsu|6 things}' }, { kana: 'ろく', where: 'in {六月|rokugatsu|June}' }, { kana: 'ろっ', where: 'in {六本|roppon|6 long things}' }],
+      [{ written: '六つ', kana: 'むっつ', meaning: '6 things' }, { written: '六月', kana: 'ろくがつ', meaning: 'June' }, { written: '六本', kana: 'ろっぽん', meaning: '6 long things' }],
+      'A little pointed hat on top of two legs walking apart. Six is the number that wears a hat.'),
+    kanji2('七', 'seven', [{ kana: 'なな', where: 'in {七つ|nanatsu|7 things}' }, { kana: 'なの', where: 'in {七日|nanoka|the 7th}' }, { kana: 'しち', where: 'in {七月|shichigatsu|July}' }],
+      [{ written: '七つ', kana: 'ななつ', meaning: '7 things' }, { written: '七日', kana: 'なのか', meaning: '7th (of the month)' }, { written: '七月', kana: 'しちがつ', meaning: 'July' }],
+      'Turn it upside down and it is practically a 7, crossed the European way. Japanese just hung it the other way up.'),
+    kanji2('八', 'eight', [{ kana: 'やっ', where: 'in {八つ|yattsu|8 things}' }, { kana: 'よう', where: 'in {八日|youka|the 8th}' }, { kana: 'はち', where: 'in {八月|hachigatsu|August}' }],
+      [{ written: '八つ', kana: 'やっつ', meaning: '8 things' }, { written: '八日', kana: 'ようか', meaning: '8th (of the month)' }, { written: '八月', kana: 'はちがつ', meaning: 'August' }],
+      'Two strokes spreading apart like the foot of a mountain. Eight is a lucky number in Japan for exactly that: it gets wider and wider, like your future.'),
+    kanji2('九', 'nine', [{ kana: 'ここの', where: 'in {九つ|kokonotsu|9 things} and {九日|kokonoka|the 9th}' }, { kana: 'く', where: 'in {九月|kugatsu|September}' }],
+      [{ written: '九つ', kana: 'ここのつ', meaning: '9 things' }, { written: '九日', kana: 'ここのか', meaning: '9th (of the month)' }, { written: '九月', kana: 'くがつ', meaning: 'September' }],
+      'A bent arm with a hooked tail, straining to reach ten. So close. Never quite there.'),
+  ])
+
+const kanji3 = kanjiFor('i2-kj3')
+const calendarKanji = lesson('i2-kj3', 'kanji', 'Kanji: thousand, ten thousand, weekday, between, last',
+  'Prices, calendars and timetables: a thousand, ten thousand, the kanji in every weekday, the gap between two things, and two different ways of saying "last".',
+  [
+    kanji3('千', 'thousand', [{ kana: 'せん', where: 'alone: {千|sen|1,000}' }, { kana: 'ぜん', where: 'after さん: {三千|sanzen|3,000}' }],
+      [{ written: '千', kana: 'せん', meaning: '1,000' }, { written: '三千', kana: 'さんぜん', meaning: '3,000' }],
+      '{十|juu|ten} with a slanted stroke on top like a little hat. Ten puts on a hat and becomes a thousand. Fashion is powerful.'),
+    kanji3('万', 'ten thousand', [{ kana: 'まん', where: 'in {一万|ichiman|10,000}' }],
+      [{ written: '一万', kana: 'いちまん', meaning: '10,000' }],
+      'A lid with a big hook swinging underneath. Japanese counts big numbers in ten-thousands, so this is the kanji on every serious price tag: {一万円|ichiman en|10,000 yen}.'),
+    kanji3('曜', 'day of the week', [{ kana: 'よう', where: 'in {日曜日|nichiyoubi|Sunday} and every other weekday' }],
+      [{ written: '日曜日', kana: 'にちようび', meaning: 'Sunday' }, { written: '土曜日', kana: 'どようび', meaning: 'Saturday' }, { written: '何曜日', kana: 'なんようび', meaning: 'what day (of the week)?' }],
+      'The sun ({日|hi|sun}) on the left, and on the right a bird with two feathered wings. The sun flying across the week, one day at a time. Busy kanji: you will write it seven times a week.'),
+    kanji3('間', 'interval, between', [{ kana: 'かん', where: 'in {時間|jikan|time} and {一週間|isshuukan|1 week}' }, { kana: 'ま', where: 'in {昼間|hiruma|daytime}' }],
+      [{ written: '時間', kana: 'じかん', meaning: 'time' }, { written: '一週間', kana: 'いっしゅうかん', meaning: '1 week (how long)' }, { written: '昼間', kana: 'ひるま', meaning: 'daytime' }],
+      'A big double gate with the sun ({日|hi|sun}) shining through the gap. The space between things, in a room or on the clock.'),
+    kanji3('先', 'ahead, previous', [{ kana: 'せん', where: 'in {先週|senshuu|last week}, {先月|sengetsu|last month}, {先生|sensei|teacher}' }],
+      [{ written: '先週', kana: 'せんしゅう', meaning: 'last week' }, { written: '先月', kana: 'せんげつ', meaning: 'last month' }, { written: '先生', kana: 'せんせい', meaning: 'teacher' }],
+      'A sprout on top, two legs underneath: someone who walked on ahead. A {先生|sensei|teacher} is literally "born ahead" of you. Sensei likes that one.'),
+    kanji3('去', 'past, gone', [{ kana: 'きょ', where: 'in {去年|kyonen|last year}' }],
+      [{ written: '去年', kana: 'きょねん', meaning: 'last year' }],
+      '{土|tsuchi|earth} on top, and under it a little bundle (like katakana ム) being carried away. Someone leaving the ground behind for good. Gone, like last year.'),
+  ])
+
+const kanji4 = kanjiFor('i2-kj4')
+const dayKanji = lesson('i2-kj4', 'kanji', 'Kanji: morning, noon, evening, night',
+  'Five kanji for the whole day, sunrise to bedtime. The sun ({日|hi|sun}) and the moon ({月|tsuki|moon}) turn up in most of them, which is only fair.',
+  [
+    kanji4('朝', 'morning', [{ kana: 'あさ', where: 'alone: {朝|asa|morning}, and in {毎朝|maiasa|every morning}' }],
+      [{ written: '朝', kana: 'あさ', meaning: 'morning' }, { written: '毎朝', kana: 'まいあさ', meaning: 'every morning' }, { written: '今朝', kana: 'けさ', meaning: 'this morning' }],
+      'On the left, the sun rising between blades of grass; on the right, the moon ({月|tsuki|moon}) still hanging in the sky. Morning: the sun is up and the moon has not left yet. {今朝|kesa|this morning} is a special reading: learn it whole.'),
+    kanji4('昼', 'noon, daytime', [{ kana: 'ひる', where: 'alone: {昼|hiru|midday}, and in {昼休み|hiruyasumi|lunch break} and {昼間|hiruma|daytime}' }],
+      [{ written: '昼', kana: 'ひる', meaning: 'midday; lunch' }, { written: '昼休み', kana: 'ひるやすみ', meaning: 'lunch break' }, { written: '昼間', kana: 'ひるま', meaning: 'daytime' }],
+      'A sun ({日|hi|sun}) standing on the horizon line, with a shade hung over it. Midday: the sun is at its highest and everyone wants a roof.'),
+    kanji4('夕', 'evening', [{ kana: 'ゆう', where: 'in {夕方|yuugata|early evening}' }],
+      [{ written: '夕方', kana: 'ゆうがた', meaning: 'early evening, dusk' }],
+      'The moon ({月|tsuki|moon}) with a stroke missing: it is only just coming out. Early evening, and the moon is not fully drawn yet.'),
+    kanji4('夜', 'night', [{ kana: 'よる', where: 'alone: {夜|yoru|night}' }, { kana: 'や', where: 'in {今夜|konya|tonight}' }],
+      [{ written: '夜', kana: 'よる', meaning: 'night' }, { written: '今夜', kana: 'こんや', meaning: 'tonight' }],
+      'A roof, a person under it, and the evening moon ({夕|yuu|evening}) tucked in beside them. Night: everyone home, the moon outside.'),
+    kanji4('明', 'bright', [{ kana: 'あした', where: '{明日|ashita|tomorrow}, a special reading of the whole word' }],
+      [{ written: '明日', kana: 'あした', meaning: 'tomorrow' }],
+      'The sun ({日|hi|sun}) and the moon ({月|tsuki|moon}) side by side: double the light. Bright. And after a bright day comes the next one: {明日|ashita|tomorrow}.'),
+  ])
+
 const chat = lesson('i2-chat', 'grammar', 'Put it together: weekend plans',
   'Tanaka and Maria are friends, so no ます in sight. Tanaka wants to see a movie; Maria wants details. Listen for dropped だ, よ, ね, the の question, and a ない invitation.',
   sentences('i2-chat', [
@@ -217,7 +434,7 @@ export const INTER2: Unit = {
   jp: 'タメ口',
   romaji: 'tameguchi',
   meaning: 'casual talk',
-  blurb: 'Talking like friends do: plain forms without ます, dropping だ, よ (telling) and ね / よね (agreeing), questions with a rising voice, dropped particles, curious の questions, casual words like うん and ごめん, time words for plans, and six kanji: 今 毎 週 年 午 後.',
-  lessons: [vocab, verbs, noDa, yo, ne, time, drop, noQ, kanjiLesson, chat],
+  blurb: 'Talking like friends do: plain forms without ます, dropping だ, よ (telling) and ね / よね (agreeing), questions with a rising voice, dropped particles, curious の questions, casual words like うん and ごめん, time words for plans; counting things with つ, まい, ほん, さつ, こ, ひき and だい, the months and dates, how long (hours, weeks, months, years), morning to night, last / this / next; and 23 kanji: 今 毎 週 年 午 後 四 五 六 七 八 九 千 万 曜 間 先 去 朝 昼 夕 夜 明.',
+  lessons: [vocab, verbs, noDa, yo, ne, time, drop, noQ, kanjiLesson, things, shapes, more, months, dates, moreDates, howLong, dayParts, lastNext, numbersKanji, calendarKanji, dayKanji, chat],
   test: { size: 20, pass: 0.8 },
 }

@@ -193,6 +193,241 @@ const kanjiLesson = lesson('i4-kanji', 'kanji', 'Kanji: mountain, river, sea, co
       'A building on top, and at the bottom a hand ({又|mata|again}) doing it again. Once, twice, many times. It also measures temperature: {三十度|sanjūdo|30 degrees}. A Japanese summer gets there easily.'),
   ])
 
+// ---------- N4 vocabulary top-up ----------
+
+const v1 = lesson('i4-v1', 'vocab', 'Words: north, south, east, west',
+  'Four points of the compass, left and right, the middle and the side, and the two station exits you will mix up at least once. Enough to read a map, or at least to hold it the right way up.',
+  [
+    ...words('i4-v1', 'position', [
+      { id: 'higashi', kana: 'ひがし', written: '東', meaning: 'east', note: 'East, where the sun comes up. Its kanji {東|higashi|east} is also the first half of {東京|tōkyō|Tokyo}: the eastern capital.' },
+      { id: 'nishi', kana: 'にし', written: '西', meaning: 'west', note: 'West. {にしの そら|nishi no sora|the western sky}, where the sun goes down and Sensei goes home.' },
+      { id: 'minami', kana: 'みなみ', written: '南', meaning: 'south', note: 'South. In Japan, south means warm: {みなみの しま|minami no shima|the southern islands}. Sensei is already packing.' },
+      { id: 'kita-north', kana: 'きた', written: '北', meaning: 'north', note: 'North. Same sound as {来た|kita|came}, and context sorts them out, as always. The north of Japan means snow. A lot of snow.' },
+      { id: 'migi', kana: 'みぎ', written: '右', meaning: 'right (side)', note: 'Right, the side: {みぎに あります|migi ni arimasu|it\'s on the right}. Right as in "correct" is a different word entirely. Sorry.' },
+      { id: 'hidari', kana: 'ひだり', written: '左', meaning: 'left (side)', note: 'Left: {えきの ひだり|eki no hidari|to the left of the station}. Cars in Japan drive on the left, so look *right* first when you cross.' },
+      { id: 'mannaka', kana: 'まんなか', written: '真ん中', meaning: 'the very middle, centre', note: 'Right in the middle, dead centre: {へやの まんなか|heya no mannaka|the middle of the room}. Much more precise than plain {なか|naka|inside}.' },
+      { id: 'yoko', kana: 'よこ', written: '横', meaning: 'side; beside', note: 'The side of something, or right beside it: {えきの よこ|eki no yoko|beside the station}. {となり|tonari|next to} is for neighbours of the same kind; よこ is just any side.' },
+    ]),
+    ...words('i4-v1', 'place', [
+      { id: 'higashiguchi', kana: 'ひがしぐち', written: '東口', meaning: 'east exit (of a station)', note: 'Big stations have exits on every side, and they are different worlds. くち becomes ぐち, like {いりぐち|iriguchi|entrance}. {ひがしぐちで あいましょう|higashiguchi de aimashō|let\'s meet at the east exit}.' },
+      { id: 'nishiguchi', kana: 'にしぐち', written: '西口', meaning: 'west exit (of a station)', note: 'The west exit. Agree to meet at the {ひがしぐち|higashiguchi|east exit}, wait at the にしぐち: a classic way to lose a friend for an hour.' },
+    ]),
+  ])
+
+const v2 = lesson('i4-v2', 'vocab', 'Words: a map of Japan',
+  'The big names on the map, from snowy Hokkaido down to Okinawa, plus islands, harbours, castles and the countryside in between.',
+  words('i4-v2', 'place', [
+    { id: 'toukyou', kana: 'とうきょう', written: '東京', meaning: 'Tokyo', note: 'Tokyo, the capital: literally "eastern capital", because {京都|kyōto|Kyoto} was the old capital to the west. Two long vowels, とう + きょう. Not ときょ.' },
+    { id: 'oosaka', kana: 'おおさか', written: '大阪', meaning: 'Osaka', note: 'Osaka, famous for food and for people who talk to strangers. Long ō, written おお, like {おおきい|ōkii|big}.' },
+    { id: 'hokkaidou', kana: 'ほっかいどう', written: '北海道', meaning: 'Hokkaido', note: 'The big island in the far north: snow, skiing, seafood. Its first kanji is {北|kita|north}, read *ほっ* here, with a small っ.' },
+    { id: 'kyuushuu', kana: 'きゅうしゅう', written: '九州', meaning: 'Kyushu', note: 'The big island in the southwest: volcanoes, hot springs, ramen. Two long vowels: きゅう + しゅう. It starts with {九|kyū|nine}, for the nine old provinces.' },
+    { id: 'okinawa', kana: 'おきなわ', written: '沖縄', meaning: 'Okinawa', note: 'The islands in the far south: beaches, coral, and famously long lives. Sensei plans to retire there. Sensei has been planning this for years.' },
+    { id: 'shima', kana: 'しま', written: '島', meaning: 'island', note: 'Island. Japan is several thousand of them. In names it sometimes becomes じま: {みやじま|Miyajima|Miyajima (island)}.' },
+    { id: 'minato', kana: 'みなと', written: '港', meaning: 'port, harbour', note: 'Port, harbour: where the ships come in. {みなとの ちかく|minato no chikaku|near the harbour}.' },
+    { id: 'oshiro', kana: 'おしろ', written: 'お城', meaning: 'castle', note: 'A Japanese castle: white walls, curved roofs, and stairs steep enough to stop an army, or Sensei. Usually with a polite お.' },
+    { id: 'inaka', kana: 'いなか', written: '田舎', meaning: 'the countryside; rural hometown', note: 'The countryside, and also the country town your family comes from: {いなかに かえる|inaka ni kaeru|go back to my hometown}. Rice fields, quiet, one bus a day.' },
+  ]))
+
+const v3 = lesson('i4-v3', 'vocab', 'Words: sky, wind, stars',
+  'Look up: the sky, the air, the wind, and everything that floats or shines up there. Then look back down at the view, which is what you came for.',
+  words('i4-v3', 'nature', [
+    { id: 'sora', kana: 'そら', written: '空', meaning: 'sky', note: 'Sky: {あおい そら|aoi sora|blue sky}. Its kanji {空|sora|sky} also means "empty", which is roughly what the sky is.' },
+    { id: 'kuuki', kana: 'くうき', written: '空気', meaning: 'air', note: 'Air: "sky" + "spirit". {くうきが きれい|kūki ga kirei|the air is clean}. Also the mood in a room. Reading it is a Japanese life skill.' },
+    { id: 'kaze-wind', kana: 'かぜ', written: '風', meaning: 'wind', note: 'Wind: {かぜが つよい|kaze ga tsuyoi|the wind is strong}. A cold is also かぜ, written {風邪|kaze|a cold}: "wind" + "evil". Japanese blames the wind.' },
+    { id: 'kumo', kana: 'くも', written: '雲', meaning: 'cloud', note: 'A cloud. Not {くもり|kumori|cloudy}, which is the weather when the clouds win.' },
+    { id: 'taiyou', kana: 'たいよう', written: '太陽', meaning: 'the sun', note: 'The sun: the red circle on the Japanese flag. Two long vowels hiding in there: たい + よう. Do not look at it directly. Sensei has to say that.' },
+    { id: 'tsuki', kana: 'つき', written: '月', meaning: 'moon', note: 'The moon. Same kanji as {月曜日|getsuyōbi|Monday}, "moon day". In Japan a rabbit lives up there making rice cakes. Look closely.' },
+    { id: 'hoshi', kana: 'ほし', written: '星', meaning: 'star', note: 'Star. In the city you will see about three. Go to the countryside: {ほしが きれい|hoshi ga kirei|the stars are beautiful}.' },
+    { id: 'keshiki', kana: 'けしき', written: '景色', meaning: 'scenery, view', note: 'Scenery, the view: {けしきが きれい|keshiki ga kirei|the view is beautiful}. What you came for, and what you will photograph badly.' },
+  ]))
+
+const v4 = lesson('i4-v4', 'vocab', 'Words: forest, lake, nature',
+  'Back down to earth: trees, forests, grass, ponds and lakes. This unit already gave you mountains, rivers and the sea. Now fill in the rest of the postcard.',
+  words('i4-v4', 'nature', [
+    { id: 'shizen', kana: 'しぜん', written: '自然', meaning: 'nature', note: 'Nature, the natural world: {しぜんが おおい|shizen ga ōi|there\'s lots of nature}. Said about anywhere with more trees than vending machines.' },
+    { id: 'ki', kana: 'き', written: '木', meaning: 'tree', note: 'Tree, and wood. The kanji {木|ki|tree} from {木曜日|mokuyōbi|Thursday}, now on its own. One tree, one kanji, one kana. Easy.' },
+    { id: 'hayashi', kana: 'はやし', written: '林', meaning: 'woods, grove', note: 'Woods, a small patch of trees: two trees in the kanji. Also a very common family name.' },
+    { id: 'mori', kana: 'もり', written: '森', meaning: 'forest', note: 'A forest, the big deep kind. Its kanji is three trees ({木|ki|tree}). Two trees are woods, three trees are a forest. Kanji is generous with trees.' },
+    { id: 'kusa', kana: 'くさ', written: '草', meaning: 'grass', note: 'Grass, weeds, anything green on the ground: {くさの うえ|kusa no ue|on the grass}. Some parks ask you to keep off it. Read the sign.' },
+    { id: 'ike', kana: 'いけ', written: '池', meaning: 'pond', note: 'A pond. Every Japanese garden has one, usually with large orange fish who expect to be fed.' },
+    { id: 'mizuumi', kana: 'みずうみ', written: '湖', meaning: 'lake', note: 'A lake: {みず|mizu|water} + {うみ|umi|sea}, a "water sea". Bigger than an {いけ|ike|pond}. Fresh water, so no surfing.' },
+    { id: 'ishi', kana: 'いし', written: '石', meaning: 'stone, rock', note: 'A stone, a rock. A Zen garden is raked gravel and a few very important ones.' },
+  ]))
+
+const v5 = lesson('i4-v5', 'vocab', 'Words: planes, ships, tickets',
+  'How to get there and what to drag along: planes, boats, the airport, tickets, seats and luggage. Pack light. Sensei will not be carrying anything.',
+  [
+    ...words('i4-v5', 'transport', [
+      { id: 'hikouki', kana: 'ひこうき', written: '飛行機', meaning: 'plane, aeroplane', note: 'Plane: "fly + go + machine". {ひこうきで いく|hikōki de iku|go by plane}. Long ō in the middle: ひ*こう*き.' },
+      { id: 'fune', kana: 'ふね', written: '船', meaning: 'ship, boat', note: 'Ship, boat. For an island country, the old way to go anywhere: {ふねで いく|fune de iku|go by boat}.' },
+    ]),
+    ...words('i4-v5', 'place', [
+      { id: 'kuukou', kana: 'くうこう', written: '空港', meaning: 'airport', note: 'Airport: "sky port". Two long vowels: くう + こう. {くうこうまで|kūkō made|as far as the airport}.' },
+    ]),
+    ...words('i4-v5', 'thing', [
+      { id: 'kippu', kana: 'きっぷ', written: '切符', meaning: 'ticket', note: 'A ticket for a train or a bus. Small っ: きっぷ, not きふ. Concerts and planes more often use {チケット|chiketto|ticket}.' },
+      { id: 'seki-seat', kana: 'せき', written: '席', meaning: 'seat', note: 'A seat: on a train, in a cinema, at a restaurant. {まどの せき|mado no seki|window seat}. Sensei always takes it.' },
+      { id: 'nimotsu', kana: 'にもつ', written: '荷物', meaning: 'luggage, bags', note: 'Luggage, bags, anything you have to carry: {にもつが おおい|nimotsu ga ōi|lots of luggage}. Sensei travels with one small bag and judges everyone else.' },
+      { id: 'pasupooto', kana: 'パスポート', meaning: 'passport', note: 'Passport. Easy word, easy to leave at home. Check twice.' },
+      { id: 'suutsukeesu', kana: 'スーツケース', meaning: 'suitcase', note: 'Suitcase: "suit case", in katakana. Bring an empty one. Japanese snacks take up space.' },
+    ]),
+  ])
+
+const v6 = lesson('i4-v6', 'vocab', 'Words: where to stay, what to see',
+  'Booking a room, staying the night, the guide with the flag, and the souvenirs of it all: photos, postcards, festivals.',
+  [
+    ...words('i4-v6', 'place', [
+      { id: 'ryokan', kana: 'りょかん', written: '旅館', meaning: 'Japanese-style inn', note: 'A traditional inn: tatami, futons, dinner in a robe, often a hot spring. Do not mix it up with {りょこう|ryokō|trip}: same first kanji, different ending.' },
+      { id: 'hoteru', kana: 'ホテル', meaning: 'hotel', note: 'A Western-style hotel, in katakana. Beds instead of futons, and nobody brings you dinner in a robe.' },
+    ]),
+    ...words('i4-v6', 'person', [
+      { id: 'gaido', kana: 'ガイド', meaning: 'tour guide', note: 'A tour guide, usually holding a flag up high. Follow the flag. Lose the flag, lose the tour.' },
+    ]),
+    ...words('i4-v6', 'thing', [
+      { id: 'kamera', kana: 'カメラ', meaning: 'camera', note: 'Camera. These days it is a phone, but the word survived.' },
+      { id: 'ehagaki', kana: 'えはがき', written: '絵はがき', meaning: 'picture postcard', note: 'A picture postcard: {え|e|picture} + {はがき|hagaki|postcard}. No sound change, for once. Send one to Sensei.' },
+    ]),
+    ...words('i4-v6', 'event', [
+      { id: 'matsuri', kana: 'まつり', written: '祭り', meaning: 'festival', note: 'A festival: food stalls, fireworks, people carrying shrines on their shoulders. Usually said {おまつり|omatsuri|festival}, with a polite お.' },
+    ]),
+    ...words('i4-v6', 'dictform', [
+      { id: 'yoyakusuru', kana: 'よやくする', written: '予約する', meaning: 'reserve, book', note: 'Book a room, a table, a ticket: {ホテルを よやくする|hoteru o yoyaku suru|book a hotel}. する-verb: よやくします. Good restaurants in Japan are booked for months.' },
+      { id: 'tomaru-stay', kana: 'とまる', written: '泊まる', meaning: 'stay overnight', note: 'Stay the night somewhere: {りょかんに とまる|ryokan ni tomaru|stay at an inn}, with に. う-verb: とま*り*ます. Same sound as {止まる|tomaru|stop}, different kanji.' },
+    ]),
+  ])
+
+const v7 = lesson('i4-v7', 'vocab', 'Words: travel verbs',
+  'Set off, look around, visit, get lost, make it anyway, see someone off. A whole trip in ten verbs, all in dictionary form.',
+  words('i4-v7', 'dictform', [
+    { id: 'shuppatsusuru', kana: 'しゅっぱつする', written: '出発する', meaning: 'depart, set off', note: 'Depart, set off on a trip: {なんじに しゅっぱつしますか|nanji ni shuppatsu shimasu ka|what time do we leave?}. Small っ, then ぱ: しゅっ・ぱ・つ.' },
+    { id: 'kenbutsusuru', kana: 'けんぶつする', written: '見物する', meaning: 'go sightseeing', note: 'Sightseeing, literally "looking at things": {きょうとを けんぶつする|Kyōto o kenbutsu suru|see the sights of Kyoto}. する-verb: けんぶつします.' },
+    { id: 'tazuneru', kana: 'たずねる', written: '訪ねる', meaning: 'visit (a person, a place)', note: 'Visit, go and see: {ともだちを たずねる|tomodachi o tazuneru|visit a friend}, with を. A る-verb: たずねます. The same sound also means "ask", with another kanji.' },
+    { id: 'mawaru', kana: 'まわる', written: '回る', meaning: 'go around, tour', note: 'Go round, tour several places: {おてらを まわる|otera o mawaru|go round the temples}. The kanji of {二回|nikai|twice}: round and round. う-verb: まわ*り*ます.' },
+    { id: 'tanoshimu', kana: 'たのしむ', written: '楽しむ', meaning: 'enjoy', note: '{たのしい|tanoshii|fun} turned into a verb: {りょこうを たのしむ|ryokō o tanoshimu|enjoy the trip}. う-verb: たのしみます.' },
+    { id: 'mayou', kana: 'まよう', written: '迷う', meaning: 'get lost', note: 'Get lost, lose your way: {みちに まよう|michi ni mayou|get lost}, with に. う-verb: まよいます. Most people learn this word inside a big Tokyo station.' },
+    { id: 'maniau', kana: 'まにあう', written: '間に合う', meaning: 'make it in time', note: 'Be in time, make it: {でんしゃに まにあう|densha ni maniau|catch the train in time}. Often heard as {まにあわない|maniawanai|we won\'t make it}. う-verb: まにあいます.' },
+    { id: 'tsureteiku', kana: 'つれていく', written: '連れて行く', romaji: 'tsurete iku', alt: ['tsureteiku'], meaning: 'take (a person) along', note: 'Take a person or an animal somewhere: {こどもを うみに つれていく|kodomo o umi ni tsurete iku|take the kids to the sea}. Things you {もっていく|motte iku|take along}; people you つれていく.' },
+    { id: 'mukaeru', kana: 'むかえる', written: '迎える', meaning: 'go to meet, pick up', note: 'Go and meet someone arriving: {えきに むかえに いく|eki ni mukae ni iku|go to pick someone up at the station}. る-verb: むかえます.' },
+    { id: 'miokuru', kana: 'みおくる', written: '見送る', meaning: 'see (someone) off', note: 'See someone off at the station or airport: {くうこうで ともだちを みおくる|kūkō de tomodachi o miokuru|see a friend off at the airport}. The opposite of {むかえる|mukaeru|go to meet}. う-verb: みおくります.' },
+  ]))
+
+const v8 = lesson('i4-v8', 'vocab', 'Words: the wide world',
+  'Beyond Japan: the world and the planet, foreign countries and the people from them, the West, the Pacific, and the word for what you bring home: experience.',
+  [
+    ...words('i4-v8', 'country', [
+      { id: 'sekai', kana: 'せかい', written: '世界', meaning: 'world', note: 'The world: {せかいで いちばん|sekai de ichiban|the best in the world}. Japan uses this a lot, mostly about its trains.' },
+      { id: 'gaikoku', kana: 'がいこく', written: '外国', meaning: 'foreign country', note: '"Outside country": {そと|soto|outside} + {くに|kuni|country}. {がいこくに すみたい|gaikoku ni sumitai|I want to live abroad}. Close to {かいがい|kaigai|abroad}.' },
+      { id: 'gaikokujin', kana: 'がいこくじん', written: '外国人', meaning: 'foreigner', note: 'A foreigner, a person from another country. That is you. Add じん, as in {にほんじん|nihonjin|Japanese person}.' },
+      { id: 'seiyou', kana: 'せいよう', written: '西洋', meaning: 'the West (Europe, America)', note: 'The West, literally "western ocean": {せいようの りょうり|seiyō no ryōri|Western food}. Long ō at the end: せい*よう*.' },
+      { id: 'ajia', kana: 'アジア', meaning: 'Asia', note: 'Asia. Japan sits at its far eastern end, which is why Japan calls itself the land of the rising sun.' },
+      { id: 'yooroppa', kana: 'ヨーロッパ', meaning: 'Europe', note: 'Europe: long ヨー, small ッ. Say it like a Japanese tour guide: yō-rop-pa.' },
+    ]),
+    ...words('i4-v8', 'nature', [
+      { id: 'taiheiyou', kana: 'たいへいよう', written: '太平洋', meaning: 'the Pacific Ocean', note: 'The Pacific: "great calm ocean". Japan sits on its western edge. It is not always calm. The name is optimistic.' },
+      { id: 'chikyuu', kana: 'ちきゅう', written: '地球', meaning: 'the Earth (planet)', note: 'The Earth, our planet: literally "ground ball". Bigger than {せかい|sekai|world}, which is mostly about people and countries.' },
+    ]),
+    ...words('i4-v8', 'noun', [
+      { id: 'rekishi', kana: 'れきし', written: '歴史', meaning: 'history', note: 'History: {にほんの れきし|nihon no rekishi|Japanese history}. Kyoto has more of it per street than most countries.' },
+      { id: 'bunka', kana: 'ぶんか', written: '文化', meaning: 'culture', note: 'Culture: {にほんの ぶんか|nihon no bunka|Japanese culture}. Bowing, slippers, and apologising to vending machines all count.' },
+      { id: 'keiken', kana: 'けいけん', written: '経験', meaning: 'experience', note: 'Experience: the title of this unit. {いい けいけん|ii keiken|a good experience}. Add する for the verb: {けいけんする|keiken suru|experience}.' },
+    ]),
+  ])
+
+const v9 = lesson('i4-v9', 'vocab', 'Words: telling travel stories',
+  'Words for the stories afterwards: the first time, the special parts, the lovely parts, taking it slowly, and going again.',
+  [
+    ...words('i4-v9', 'adverb', [
+      { id: 'hajimete', kana: 'はじめて', written: '初めて', meaning: 'for the first time', note: 'For the first time: {はじめて にほんに きました|hajimete Nihon ni kimashita|I came to Japan for the first time}. You know it from {はじめまして|hajimemashite|nice to meet you}: meeting for the first time.' },
+      { id: 'tokuni', kana: 'とくに', written: '特に', meaning: 'especially', note: 'Especially, in particular: {とくに すしが すきです|tokuni sushi ga suki desu|I especially like sushi}. Also the answer to "anything else?": {とくに ありません|tokuni arimasen|nothing in particular}.' },
+      { id: 'yukkuri', kana: 'ゆっくり', meaning: 'slowly; take your time', note: 'Slowly, at leisure: {ゆっくり はなして ください|yukkuri hanashite kudasai|please speak slowly}. The most useful sentence in this unit. Also {ゆっくり して ください|yukkuri shite kudasai|make yourself at home}.' },
+      { id: 'mata', kana: 'また', meaning: 'again', note: 'Again: {また きます|mata kimasu|I\'ll come again}. And the easiest goodbye there is: {また あした|mata ashita|see you tomorrow}.' },
+      { id: 'zehi', kana: 'ぜひ', meaning: 'by all means, definitely', note: 'By all means, I would love to: {ぜひ きて ください|zehi kite kudasai|please do come}. For wishes and invitations, never for guesses.' },
+    ]),
+    ...words('i4-v9', 'adverb', [
+      { id: 'kitto', kana: 'きっと', meaning: 'surely, I bet', note: 'Surely, I bet: {きっと たのしいですよ|kitto tanoshii desu yo|I bet it\'ll be fun}. Stronger than {たぶん|tabun|probably}.' },
+    ]),
+    ...words('i4-v9', 'noun', [
+      { id: 'yotei', kana: 'よてい', written: '予定', meaning: 'schedule, plans (for a day)', note: 'Your plans, what is on the calendar: {あしたの よてい|ashita no yotei|tomorrow\'s plans}. {よていが ある|yotei ga aru|I have plans} is also a polite no.' },
+    ]),
+    ...words('i4-v9', 'phrase', [
+      { id: 'hisashiburi', kana: 'ひさしぶり', written: '久しぶり', meaning: 'long time no see', note: '{ひさしぶりですね|hisashiburi desu ne|it\'s been a while}. Also "for the first time in ages": {ひさしぶりに うみに いった|hisashiburi ni umi ni itta|I went to the sea for the first time in ages}.' },
+    ]),
+    ...words('i4-v9', 'adjective', [
+      { id: 'tokubetsu', kana: 'とくべつ', written: '特別', meaning: 'special', note: 'Special: a な-adjective, {とくべつな ひ|tokubetsu na hi|a special day}. Shares its first kanji with {とくに|tokuni|especially}.' },
+      { id: 'iroiro', kana: 'いろいろ', meaning: 'various, all sorts of', note: 'Various, all kinds: {いろいろな くに|iroiro na kuni|all sorts of countries}. A な-adjective. Also on its own: {いろいろ ありがとう|iroiro arigatō|thanks for everything}.' },
+      { id: 'suteki', kana: 'すてき', written: '素敵', meaning: 'lovely', note: 'Lovely, nice, stylish: {すてきな ホテル|suteki na hoteru|a lovely hotel}. A な-adjective. Say it about someone\'s new bag and you have a friend for life.' },
+    ]),
+    ...words('i4-v9', 'feeling', [
+      { id: 'tanoshimi', kana: 'たのしみ', written: '楽しみ', meaning: 'something to look forward to', note: '{りょこうが たのしみです|ryokō ga tanoshimi desu|I\'m looking forward to the trip}. A noun from {たのしむ|tanoshimu|enjoy}, and the happiest sentence in Japanese.' },
+    ]),
+  ])
+
+const kj2 = kanjiFor('i4-kj2')
+const kanjiDirections = lesson('i4-kj2', 'kanji', 'Kanji: north, south, east, west',
+  'Six kanji for finding your way: the four directions plus left and right. You will see them on station exits and street maps all over Japan.',
+  [
+    kj2('東', 'east', [{ kana: 'ひがし', where: 'in {東|higashi|east}' }, { kana: 'とう', where: 'in {東京|tōkyō|Tokyo}' }],
+      [{ written: '東', kana: 'ひがし', meaning: 'east' }, { written: '東京', kana: 'とうきょう', meaning: 'Tokyo' }],
+      'The sun ({日|hi|sun}) rising behind a tree ({木|ki|tree}). When you see the sun through the trees in the morning, you are looking east.'),
+    kj2('西', 'west', [{ kana: 'にし', where: 'in {西|nishi|west}' }, { kana: 'せい', where: 'in {西洋|seiyō|the West}' }],
+      [{ written: '西', kana: 'にし', meaning: 'west' }, { written: '西洋', kana: 'せいよう', meaning: 'the West' }],
+      'A bird settling into its nest under a lid. Birds go back to the nest when the sun sets, and the sun sets in the west.'),
+    kj2('南', 'south', [{ kana: 'みなみ', where: 'in {南|minami|south}' }],
+      [{ written: '南', kana: 'みなみ', meaning: 'south' }],
+      'A cross ({十|jū|ten}) on top, and under it a hut with a little ¥ sign inside. Ten yen buys you a warm hut in the south.'),
+    kj2('北', 'north', [{ kana: 'きた', where: 'in {北|kita|north}' }, { kana: 'ほっ', where: 'in {北海道|hokkaidō|Hokkaido}' }],
+      [{ written: '北', kana: 'きた', meaning: 'north' }, { written: '北海道', kana: 'ほっかいどう', meaning: 'Hokkaido' }],
+      'Two people sitting back to back, turned away from each other, huddled against the cold north wind.'),
+    kj2('右', 'right', [{ kana: 'みぎ', where: 'in {右|migi|right}' }],
+      [{ written: '右', kana: 'みぎ', meaning: 'right (side)' }],
+      'A hand reaching down to a {口|kuchi|mouth}. The right hand is the one that feeds you: hand to mouth.'),
+    kj2('左', 'left', [{ kana: 'ひだり', where: 'in {左|hidari|left}' }],
+      [{ written: '左', kana: 'ひだり', meaning: 'left (side)' }],
+      'The same hand on top, but holding a tool ({工|kō|craft}) instead of reaching for the mouth: the left hand holds the work steady. Mouth means {右|migi|right}, tool means left.'),
+  ])
+
+const kj3 = kanjiFor('i4-kj3')
+const kanjiTravel = lesson('i4-kj3', 'kanji', 'Kanji: travel, capital, sky, depart',
+  'Five kanji for the journey itself: the trip, the capital you are heading to, the sky you fly through, the moment you set off, and what makes it all special.',
+  [
+    kj3('旅', 'travel, journey', [{ kana: 'りょ', where: 'in {旅行|ryokō|trip} and {旅館|ryokan|inn}' }],
+      [{ written: '旅行', kana: 'りょこう', meaning: 'trip, travel' }, { written: '旅館', kana: 'りょかん', meaning: 'Japanese-style inn' }],
+      'On the left, a flag on a pole. On the right, people walking along underneath it. A tour group following the guide\'s flag: travel.'),
+    kj3('京', 'capital', [{ kana: 'きょう', where: 'in {東京|tōkyō|Tokyo} and {京都|kyōto|Kyoto}' }],
+      [{ written: '東京', kana: 'とうきょう', meaning: 'Tokyo' }, { written: '京都', kana: 'きょうと', meaning: 'Kyoto' }],
+      'A tall gate tower: a lid on top, a {口|kuchi|mouth} of a window in the middle, and {小|chiisai|small} legs underneath. The tower at the heart of the capital. Two capitals, one kanji: Tokyo now, Kyoto before.'),
+    kj3('空', 'sky; empty', [{ kana: 'そら', where: 'in {空|sora|sky}' }, { kana: 'くう', where: 'in {空港|kūkō|airport} and {空気|kūki|air}' }],
+      [{ written: '空', kana: 'そら', meaning: 'sky' }, { written: '空港', kana: 'くうこう', meaning: 'airport' }, { written: '空気', kana: 'くうき', meaning: 'air' }],
+      'A roof with a hole in it, over {工|kō|construction}. The builders forgot to finish the roof, so you look up and see the sky. The house is also empty. Nobody wants to live there.'),
+    kj3('発', 'depart; start', [{ kana: 'ぱつ', where: 'in {出発する|shuppatsu suru|depart}: はつ, softened to ぱつ after しゅっ' }],
+      [{ written: '出発する', kana: 'しゅっぱつする', meaning: 'depart, set off' }],
+      'Two feet planted wide at the top, like a runner on the starting line. Ready, set, go: departure.'),
+    kj3('特', 'special', [{ kana: 'とく', where: 'in {特に|tokuni|especially} and {特別|tokubetsu|special}' }],
+      [{ written: '特に', kana: 'とくに', meaning: 'especially' }, { written: '特別', kana: 'とくべつ', meaning: 'special' }],
+      'On the left, a cow ({牛|ushi|cow}). On the right, a temple ({寺|tera|temple}). A cow at the temple: now *that* is special.'),
+  ])
+
+const kj4 = kanjiFor('i4-kj4')
+const kanjiWorld = lesson('i4-kj4', 'kanji', 'Kanji: wind, ocean, world, field',
+  'Five kanji for the big picture: the wind, the ocean, the whole world (two kanji for that one), and the fields your vegetables come from.',
+  [
+    kj4('風', 'wind', [{ kana: 'かぜ', where: 'in {風|kaze|wind}' }],
+      [{ written: '風', kana: 'かぜ', meaning: 'wind' }],
+      'A sail, billowing, with a bug ({虫|mushi|insect}) caught inside it. The wind blew the bug right into the sail.'),
+    kj4('洋', 'ocean; Western', [{ kana: 'よう', where: 'in {西洋|seiyō|the West} and {太平洋|taiheiyō|the Pacific Ocean}' }],
+      [{ written: '西洋', kana: 'せいよう', meaning: 'the West' }, { written: '太平洋', kana: 'たいへいよう', meaning: 'the Pacific Ocean' }],
+      'Three drops of water next to a sheep ({羊|hitsuji|sheep}). A sheep that swam much too far: it is in the ocean now, drifting west.'),
+    kj4('世', 'world; generation', [{ kana: 'せ', where: 'in {世界|sekai|world}' }],
+      [{ written: '世界', kana: 'せかい', meaning: 'world' }],
+      'Three tens ({十|jū|ten}) joined together: thirty years, one generation. Stack up the generations and you get the world.'),
+    kj4('界', 'world; boundary', [{ kana: 'かい', where: 'in {世界|sekai|world}' }],
+      [{ written: '世界', kana: 'せかい', meaning: 'world' }],
+      'A rice field ({田|ta|rice field}) on top, and below it a person standing between two fences. The line between fields is a border, and everything inside all the borders is the world.'),
+    kj4('野', 'field', [{ kana: 'や', where: 'in {野菜|yasai|vegetables}' }],
+      [{ written: '野菜', kana: 'やさい', meaning: 'vegetables' }],
+      'On the left, a village ({里|sato|village}); on the right, {予|yo|beforehand}. The open fields just outside the village, where {野菜|yasai|vegetables} grow before they end up on your plate.'),
+  ])
+
 const talk = lesson('i4-talk', 'grammar', 'Put it together: travel stories',
   'Tanaka and Maria compare travels: hot springs, trips abroad, and what Tanaka actually did in America. It ends the way every Japanese conversation about travel ends: with food.',
   sentences('i4-talk', [
@@ -224,7 +459,7 @@ export const INTER4: Unit = {
   jp: '経験',
   romaji: 'keiken',
   meaning: 'experience',
-  blurb: 'Talking about experience: 〜たことが あります / ありません (have / have never done), counting times with いちど, 〜かい, なんども and いちども, 〜たり〜たりします (do things like A and B), dictionary form + まえに and noun + の まえに (before), た-form + あとで and noun + の あとで (after), and six kanji: 山 川 海 国 回 度.',
-  lessons: [places, trip, koto, times, count, tari, mae, ato, kanjiLesson, talk],
+  blurb: 'Talking about experience: 〜たことが あります / ありません (have / have never done), counting times with いちど, 〜かい, なんども and いちども, 〜たり〜たりします (do things like A and B), dictionary form + まえに and noun + の まえに (before), た-form + あとで and noun + の あとで (after). Travel vocabulary: directions, a map of Japan, sky, forests and lakes, planes and tickets, inns and sightseeing, travel verbs, the wide world, and words for travel stories. Twenty-two kanji: 山 川 海 国 回 度 東 西 南 北 右 左 旅 京 空 風 洋 世 界 野 発 特.',
+  lessons: [places, trip, koto, times, count, tari, mae, ato, kanjiLesson, v1, v2, v3, v4, v5, v6, v7, v8, v9, kanjiDirections, kanjiTravel, kanjiWorld, talk],
   test: { size: 20, pass: 0.8 },
 }

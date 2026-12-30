@@ -191,6 +191,227 @@ const kanjiLesson = lesson('i7-kanji', 'kanji', 'Kanji: song, run, English, lang
       'A drum ({白|shiro|white} in the middle) with bells on either side, on a wooden stand ({木|ki|tree}). Music. And music is fun, so it means that too.'),
   ])
 
+// ---------- N4 vocabulary: work, society, technology, media ----------
+
+const v1 = lesson('i7-v1', 'vocab', 'Words: people at work',
+  'Now that you can say what you can do, here is who does it for a living: bosses, staff, drivers, and the artists who never earn enough. Listen for the endings: ちょう (head), いん (member), and しゅ or か (a person with a skill).',
+  words('i7-v1', 'person', [
+    { id: 'shachou', kana: 'しゃちょう', written: '社長', meaning: 'company president', note: 'The boss of the whole company. Staff call the boss just {しゃちょう|shachō|company president}, no name and no さん: the title *is* the name.' },
+    { id: 'buchou', kana: 'ぶちょう', written: '部長', meaning: 'department head', note: 'Head of a department. Also used as a name: {たなかぶちょう|Tanaka buchō|Department Head Tanaka}. Japanese offices run on titles.' },
+    { id: 'shain', kana: 'しゃいん', written: '社員', meaning: 'employee, staff member', note: '{かいしゃいん|kaishain|office worker} is your job; {しゃいん|shain|employee} is what you are *to your company*: {この かいしゃの しゃいん|kono kaisha no shain|an employee of this company}.' },
+    { id: 'tenin', kana: 'てんいん', written: '店員', meaning: 'shop assistant', note: 'Someone who works in a shop: {みせ|mise|shop} + いん (member). The person who shouts いらっしゃいませ the moment you walk in.' },
+    { id: 'untenshu', kana: 'うんてんしゅ', written: '運転手', meaning: 'driver (as a job)', note: 'A professional driver: bus, taxi, truck. You do {うんてん|unten|driving} in your own car; an うんてんしゅ does it for money.' },
+    { id: 'kashu', kana: 'かしゅ', written: '歌手', meaning: 'singer', note: '{うた|uta|song} + しゅ (a person with a skill): a professional singer. Sensei at karaoke does not count, however much Sensei insists.' },
+    { id: 'gaka', kana: 'がか', written: '画家', meaning: 'painter (artist)', note: 'A painter of pictures, not walls: が (picture) + か (expert). The one who paints your house is a different job entirely.' },
+    { id: 'sakka', kana: 'さっか', written: '作家', meaning: 'writer, author', note: 'Novelist, author: さっ (make) + か (expert). Mind the small っ: さっか, not さか (a slope).' },
+  ]))
+
+const v2 = lesson('i7-v2', 'vocab', 'Words: at the office',
+  'The working day, in nine words: the job, the meetings, the pay, the plans, and the overtime nobody planned.',
+  words('i7-v2', 'work', [
+    { id: 'shigoto', kana: 'しごと', written: '仕事', meaning: 'work, job', note: 'Work, your job, the thing between weekends. {しごとに いく|shigoto ni iku|go to work}, {しごとを する|shigoto o suru|do work}.' },
+    { id: 'kaigi', kana: 'かいぎ', written: '会議', meaning: 'meeting (at work)', note: 'A meeting, the formal kind with a table and too many people. Meetings are events, so they take ある: {かいぎが あります|kaigi ga arimasu|there\'s a meeting}.' },
+    { id: 'kaigishitsu', kana: 'かいぎしつ', written: '会議室', meaning: 'meeting room', note: '{かいぎ|kaigi|meeting} + しつ (room). The room where meetings happen and time stands still.' },
+    { id: 'jimusho', kana: 'じむしょ', written: '事務所', meaning: 'office', note: 'An office, the room or building where the paperwork lives. {かいしゃ|kaisha|company} is the organisation; {じむしょ|jimusho|office} is the place with the desks.' },
+    { id: 'arubaito', kana: 'アルバイト', meaning: 'part-time job', note: 'Part-time work, borrowed from German "Arbeit". Usually cut down to {バイト|baito|part-time job}. Every student in Japan seems to have one.' },
+    { id: 'kyuuryou', kana: 'きゅうりょう', written: '給料', meaning: 'salary, pay', note: 'Your pay. {きゅうりょうび|kyūryōbi|payday} is the happiest day of the month, and somehow the shortest.' },
+    { id: 'shucchou', kana: 'しゅっちょう', written: '出張', meaning: 'business trip', note: 'A trip for work. Add する for the verb: {おおさかに しゅっちょうする|Ōsaka ni shucchō suru|go to Osaka on business}. Mind the small っ.' },
+    { id: 'keikaku', kana: 'けいかく', written: '計画', meaning: 'plan (a project)', note: 'A plan, the big thought-out kind: a project, a trip, a life. {よてい|yotei|plans} is what you have; {けいかく|keikaku|plan} is what you drew up.' },
+    { id: 'zangyou', kana: 'ざんぎょう', written: '残業', meaning: 'overtime', note: 'Work after hours. {ざんぎょうする|zangyō suru|work overtime}. Japan is famous for it. Sensei is famous for leaving at five.' },
+  ]))
+
+const v3 = lesson('i7-v3', 'vocab', 'Words: verbs for working life',
+  'Things you do at work and around it: get a job, ask for help, say no, get ready, and change. All in the dictionary form, since you now know what that is.',
+  words('i7-v3', 'dictform', [
+    { id: 'hataraku', kana: 'はたらく', written: '働く', meaning: 'work', note: 'The dictionary form of {はたらきます|hatarakimasu|work}: き → く, a regular う-verb. Where you work takes で: {ぎんこうで はたらく|ginkō de hataraku|work at a bank}.' },
+    { id: 'tsutomeru', kana: 'つとめる', written: '勤める', meaning: 'work for (a company)', note: 'る-verb: つとめます. The company takes に, and it is nearly always in the ている form: {ぎんこうに つとめています|ginkō ni tsutomete imasu|I work at a bank}.' },
+    { id: 'shuushokusuru', kana: 'しゅうしょくする', written: '就職する', romaji: 'shuushoku suru', alt: ['shuushokusuru'], meaning: 'get a job (after school)', note: 'Find a job and join a company, usually straight out of school. The company takes に: {ぎんこうに しゅうしょくする|ginkō ni shūshoku suru|get a job at a bank}.' },
+    { id: 'undousuru', kana: 'うんどうする', written: '運動する', romaji: 'undou suru', alt: ['undousuru'], meaning: 'exercise, work out', note: '{うんどう|undō|exercise} + する, one verb. {まいにち うんどうする|mainichi undō suru|exercise every day}: a sentence Sensei says often and does rarely.' },
+    { id: 'soudansuru', kana: 'そうだんする', written: '相談する', romaji: 'soudan suru', alt: ['soudansuru'], meaning: 'ask for advice, talk over', note: 'Talk something over with someone. The person takes に: {せんせいに そうだんする|sensei ni sōdan suru|ask the teacher for advice}.' },
+    { id: 'shoukaisuru', kana: 'しょうかいする', written: '紹介する', romaji: 'shoukai suru', alt: ['shoukaisuru'], meaning: 'introduce (someone)', note: 'Who gets introduced takes を, who meets them takes に: {ともだちを ははに しょうかいする|tomodachi o haha ni shōkai suru|introduce a friend to my mother}. Also {じこしょうかい|jiko shōkai|self-introduction}.' },
+    { id: 'junbisuru', kana: 'じゅんびする', written: '準備する', romaji: 'junbi suru', alt: ['junbisuru'], meaning: 'prepare, get ready', note: 'Get ready. The noun works with を する too: {かいぎの じゅんびを する|kaigi no junbi o suru|prepare for the meeting}.' },
+    { id: 'tanomu', kana: 'たのむ', written: '頼む', meaning: 'ask (a favour), order', note: 'う-verb: たのみます. Ask someone to do something, the person with に: {ともだちに たのむ|tomodachi ni tanomu|ask a friend}. Also order food: {ラーメンを たのむ|rāmen o tanomu|order ramen}.' },
+    { id: 'kotowaru', kana: 'ことわる', written: '断る', meaning: 'refuse, turn down', note: 'う-verb: ことわります. Turn down a request or an invitation. In Japan you do it with {ちょっと…|chotto…|well, it\'s a bit…} and let the silence finish the sentence.' },
+    { id: 'kawaru', kana: 'かわる', written: '変わる', meaning: 'change, become different', note: 'う-verb: かわります. Something changes by itself, so it takes が: {まちが かわった|machi ga kawatta|the town has changed}. Its partner {かえる|kaeru|change (something)} is next.' },
+    { id: 'kaeru-change', kana: 'かえる', written: '変える', meaning: 'change, alter (something)', note: 'る-verb: かえます. You change something, so it takes を: {よていを かえる|yotei o kaeru|change your plans}. Sounds exactly like {帰る|kaeru|go home}, the う-verb. Kanji tell them apart.' },
+  ]))
+
+const v4 = lesson('i7-v4', 'vocab', 'Words: phones and computers',
+  'Technology, Japanese style: half of it is borrowed from English and then chopped in half. パソコン, スマホ, and the humble でんわ, which has been around longer.',
+  words('i7-v4', 'tech', [
+    { id: 'denwa', kana: 'でんわ', written: '電話', meaning: 'telephone, phone call', note: 'Phone, and a phone call. {でんわを かける|denwa o kakeru|make a call}. Add する for "call": {ははに でんわする|haha ni denwa suru|call my mother}, with に for the person.' },
+    { id: 'denwabangou', kana: 'でんわばんごう', written: '電話番号', meaning: 'phone number', note: '{でんわ|denwa|phone} + {ばんごう|bangō|number}. Read the digits one by one, with の for each dash.' },
+    { id: 'denki', kana: 'でんき', written: '電気', meaning: 'electricity; (electric) light', note: 'Electricity, and the light in a room: {でんきを つけて ください|denki o tsukete kudasai|please turn on the light}. In Japanese the electricity simply *is* the light.' },
+    { id: 'pasokon', kana: 'パソコン', meaning: 'computer (PC)', note: 'From "personal computer", chopped down to パソ + コン. Japanese loves a four-kana abbreviation.' },
+    { id: 'sumaho', kana: 'スマホ', meaning: 'smartphone', note: 'スマ(ート)ホ(ン), chopped the same way. Older people still say {けいたい|keitai|mobile phone}.' },
+    { id: 'meeru', kana: 'メール', meaning: 'email; text message', note: 'Email, and often phone messages too: {メールを おくる|mēru o okuru|send an email}. Long ー: め-え-る.' },
+    { id: 'intaanetto', kana: 'インターネット', meaning: 'internet', note: 'Usually just {ネット|netto|the net}. The internet is a place, so it takes で: {ネットで かう|netto de kau|buy online}.' },
+    { id: 'botan', kana: 'ボタン', meaning: 'button', note: 'A button on a shirt or on a machine. On a machine, you press it: {ボタンを おす|botan o osu|press the button}.' },
+  ]))
+
+const v5 = lesson('i7-v5', 'vocab', 'Words: buildings and industry',
+  'Where things get built and made: buildings, factories, machines, tools, and the strength to use them.',
+  [
+    ...words('i7-v5', 'place', [
+      { id: 'tatemono', kana: 'たてもの', written: '建物', meaning: 'building', note: '{たてる|tateru|build} + {もの|mono|thing}: a built thing. Any building at all, from a shed to a castle.' },
+      { id: 'biru', kana: 'ビル', meaning: 'office building, tower', note: 'From "building", but only the tall modern kind. A wooden temple is a {たてもの|tatemono|building}, never a ビル. And ビル is not ビール: that one is beer.' },
+      { id: 'koujou', kana: 'こうじょう', written: '工場', meaning: 'factory', note: 'Factory: こう (craft) + じょう (place). A small workshop is sometimes こうば, same kanji, smaller roof.' },
+    ]),
+    ...words('i7-v5', 'dictform', [
+      { id: 'tateru', kana: 'たてる', written: '建てる', meaning: 'build', note: 'る-verb: たてます. {いえを たてる|ie o tateru|build a house}. It sounds like {立てる|tateru|stand (something) up}; buildings get this kanji.' },
+    ]),
+    ...words('i7-v5', 'thing', [
+      { id: 'kikai-machine', kana: 'きかい', written: '機械', meaning: 'machine', note: 'Machine: the one that sells tickets, washes clothes, or eats your coins. Same sound as {きかい|kikai|chance}, different kanji. Context, as ever.' },
+      { id: 'dougu', kana: 'どうぐ', written: '道具', meaning: 'tool', note: 'Tool, gear, equipment of any kind. A hammer is a どうぐ. So is Sensei\'s red pen.' },
+    ]),
+    ...words('i7-v5', 'noun', [
+      { id: 'chikara', kana: 'ちから', written: '力', meaning: 'strength, power', note: 'Strength, power, ability. {ちからが つよい|chikara ga tsuyoi|strong}: literally "the strength is strong". Also {にほんごの ちから|nihongo no chikara|Japanese ability}.' },
+      { id: 'kougyou', kana: 'こうぎょう', written: '工業', meaning: 'manufacturing industry', note: 'Industry that makes things in factories: cars, steel, robots. {こうぎょうの まち|kōgyō no machi|an industrial town}.' },
+      { id: 'sangyou', kana: 'さんぎょう', written: '産業', meaning: 'industry (in general)', note: 'Industry in the widest sense: farming, tourism, IT, all of it. {こうぎょう|kōgyō|manufacturing industry} is just one kind of さんぎょう.' },
+      { id: 'kouji', kana: 'こうじ', written: '工事', meaning: 'construction work', note: 'Building or road work. The sign {こうじちゅう|kōjichū|under construction} will block your way at least once a week.' },
+    ]),
+  ])
+
+const v6 = lesson('i7-v6', 'vocab', 'Words: prices, bills and amounts',
+  'Money words for grown-ups: prices, fees, bills, and three little words for "or more", "or less" and "except".',
+  [
+    ...words('i7-v6', 'noun', [
+      { id: 'ryoukin', kana: 'りょうきん', written: '料金', meaning: 'fee, charge', note: 'The charge for a service: taxis, phones, entry tickets. Things you buy have a {ねだん|nedan|price}; services charge a りょうきん.' },
+      { id: 'nedan', kana: 'ねだん', written: '値段', meaning: 'price', note: 'The price of a thing: {ねだんが たかい|nedan ga takai|the price is high}. Asking いくら works too; this is the grown-up noun.' },
+      { id: 'denkidai', kana: 'でんきだい', written: '電気代', meaning: 'electricity bill', note: '{でんき|denki|electricity} + だい (charge). Add だい to a noun for its bill: {ガスだい|gasu dai|gas bill}. In August the air conditioner sends it sky high.' },
+      { id: 'ijou', kana: 'いじょう', written: '以上', meaning: '… or more, over', note: 'Number + いじょう *includes* the number: {はたち いじょう|hatachi ijō|20 or older}. At the end of a speech, {いじょうです|ijō desu|that is all}.' },
+      { id: 'ika', kana: 'いか', written: '以下', meaning: '… or less, under', note: 'Number + いか, also including the number: {せんえん いか|sen\'en ika|1,000 yen or less}. Mathematicians like it. Shoppers like it more.' },
+      { id: 'igai', kana: 'いがい', written: '以外', meaning: 'except, other than', note: '{にちようび いがい|nichiyōbi igai|every day except Sunday}. {わたし いがい|watashi igai|everyone but me}, usually followed by a complaint.' },
+    ]),
+    ...words('i7-v6', 'thing', [
+      { id: 'shinamono', kana: 'しなもの', written: '品物', meaning: 'goods, merchandise', note: 'Goods, the things a shop sells. A bit formal: in everyday talk you just say {もの|mono|thing}.' },
+      { id: 'shokuryouhin', kana: 'しょくりょうひん', written: '食料品', meaning: 'groceries, food products', note: 'Food you buy in a shop. The {しょくりょうひん うりば|shokuryōhin uriba|food floor} of a department store is usually in the basement, where the free samples are.' },
+    ]),
+  ])
+
+const v7 = lesson('i7-v7', 'vocab', 'Words: news, shows and stories',
+  'Media: what you read, watch and listen to when you should be studying. Newspapers, magazines, manga, TV dramas, and the word for every noise in between.',
+  [
+    ...words('i7-v7', 'noun', [
+      { id: 'housou', kana: 'ほうそう', written: '放送', meaning: 'broadcast', note: 'A broadcast, on TV, radio or the station speakers. With する it is a verb: {テレビで ほうそうする|terebi de hōsō suru|broadcast on TV}.' },
+      { id: 'oto', kana: 'おと', written: '音', meaning: 'sound, noise', note: 'A sound from a thing: a door, rain, a train. People and animals have a {こえ|koe|voice} instead. {おとが うるさい|oto ga urusai|it\'s noisy}.' },
+    ]),
+    ...words('i7-v7', 'thing', [
+      { id: 'shinbun', kana: 'しんぶん', written: '新聞', meaning: 'newspaper', note: '{新|shin|new} + {聞|bun|hear}: "newly heard things". Paper ones survive in Japan, mostly on morning trains.' },
+      { id: 'zasshi', kana: 'ざっし', written: '雑誌', meaning: 'magazine', note: 'Mind the small っ: ざっし. Reading magazines in a shop without buying is a national hobby: {たちよみ|tachiyomi|reading standing up}.' },
+      { id: 'manga', kana: 'まんが', written: '漫画', meaning: 'manga, comics', note: 'Comics, read right to left. Sensei recommends them as study material, and for once is not being sarcastic.' },
+      { id: 'shousetsu', kana: 'しょうせつ', written: '小説', meaning: 'novel', note: 'A novel, a book-length story. {しょうせつを かく|shōsetsu o kaku|write a novel}: everyone plans to, almost nobody does.' },
+      { id: 'rajio', kana: 'ラジオ', meaning: 'radio', note: 'Radio. Every Japanese schoolchild knows {ラジオたいそう|rajio taisō|radio exercises}, morning stretches to piano music on the radio since 1928.' },
+    ]),
+    ...words('i7-v7', 'hobby', [
+      { id: 'nyuusu', kana: 'ニュース', meaning: 'news', note: 'The news: {ニュースを みる|nyūsu o miru|watch the news}. On the radio you listen instead: {ニュースを きく|nyūsu o kiku|listen to the news}.' },
+      { id: 'bangumi', kana: 'ばんぐみ', written: '番組', meaning: 'TV or radio show', note: 'A programme: {テレビばんぐみ|terebi bangumi|TV show}. {どんな ばんぐみが すきですか|donna bangumi ga suki desu ka|what kind of shows do you like?}.' },
+      { id: 'anime', kana: 'アニメ', meaning: 'anime, cartoons', note: 'Any animation, from "animation". In Japan a Disney film is アニメ too.' },
+      { id: 'dorama', kana: 'ドラマ', meaning: 'TV drama, series', note: 'A TV series: romance, crime, hospitals. Usually one season of about ten episodes, and one tearful ending.' },
+    ]),
+  ])
+
+const v8 = lesson('i7-v8', 'vocab', 'Words: society and the news',
+  'The words the news is made of: society, politics, laws, wars, fires and earthquakes. Heavy, but you need them to follow a headline, or to nod convincingly at dinner.',
+  words('i7-v8', 'noun', [
+    { id: 'shakai', kana: 'しゃかい', written: '社会', meaning: 'society', note: 'Society, the world of grown-ups. A {しゃかいじん|shakaijin|working adult} is someone who has left school and joined it. Condolences.' },
+    { id: 'jidai', kana: 'じだい', written: '時代', meaning: 'era, period', note: 'An era, an age: {えどじだい|Edo jidai|the Edo period}, {がくせいじだい|gakusei jidai|student days}. Sensei\'s student days were a different じだい altogether.' },
+    { id: 'seikatsu', kana: 'せいかつ', written: '生活', meaning: 'daily life, living', note: 'Everyday life, how you live: {にほんの せいかつ|nihon no seikatsu|life in Japan}. With する it means "live": {にほんで せいかつする|nihon de seikatsu suru|live in Japan}.' },
+    { id: 'seiji', kana: 'せいじ', written: '政治', meaning: 'politics', note: 'Politics. As everywhere, best avoided at a first meeting.' },
+    { id: 'houritsu', kana: 'ほうりつ', written: '法律', meaning: 'law', note: 'A law: {ほうりつで きんしです|hōritsu de kinshi desu|it\'s prohibited by law}. You know {きんし|kinshi|prohibited} from Unit 3.' },
+    { id: 'sensou', kana: 'せんそう', written: '戦争', meaning: 'war', note: 'War. Its opposite, {へいわ|heiwa|peace}, is at the end of this lesson. Fittingly.' },
+    { id: 'kaji-fire', kana: 'かじ', written: '火事', meaning: 'fire (a blaze)', note: '{火|hi|fire} + {事|ji|matter}: a fire that burns buildings. A campfire is just {ひ|hi|fire}. Shout {かじだ!|kaji da!|fire!} and run.' },
+    { id: 'jishin', kana: 'じしん', written: '地震', meaning: 'earthquake', note: 'Earthquake. Japan has small ones almost every week. Locals keep eating; newcomers dive under the table. Both are fine.' },
+    { id: 'jinkou', kana: 'じんこう', written: '人口', meaning: 'population', note: '{人|jin|person} + {口|kō|mouth}: the number of mouths to feed. {にほんの じんこう|nihon no jinkō|the population of Japan} is shrinking, which the news mentions daily.' },
+    { id: 'kokusai', kana: 'こくさい', written: '国際', meaning: 'international', note: 'International, used before other nouns: {こくさい でんわ|kokusai denwa|international call}, {こくさい けっこん|kokusai kekkon|international marriage}.' },
+    { id: 'heiwa', kana: 'へいわ', written: '平和', meaning: 'peace', note: 'Peace, the opposite of {せんそう|sensō|war}. Also a な-adjective: {へいわな せかい|heiwa na sekai|a peaceful world}. Sensei would like some in the classroom.' },
+    { id: 'keizai', kana: 'けいざい', written: '経済', meaning: 'the economy', note: 'The economy: {にほんの けいざい|nihon no keizai|the Japanese economy}. A news word; you will hear it every evening at seven.' },
+    { id: 'shuukan', kana: 'しゅうかん', written: '習慣', meaning: 'custom, habit', note: 'A custom or a habit: {にほんの しゅうかん|nihon no shūkan|Japanese customs}, like taking your shoes off indoors. Not to be confused with しゅうかん, "week", which is written differently.' },
+  ]))
+
+// ---------- N4 kanji ----------
+
+const kanji2 = kanjiFor('i7-kj2')
+const kj2 = lesson('i7-kj2', 'kanji', 'Kanji: work and the company',
+  'Seven kanji for the working world. Most of them pair up: {仕|shi|serve} + {事|goto|thing} = {仕事|shigoto|work}, {社|sha|company} + {員|in|member} = {社員|shain|employee}.',
+  [
+    kanji2('仕', 'serve, do', [{ kana: 'し', where: 'in {仕事|shigoto|work}' }],
+      [{ written: '仕事', kana: 'しごと', meaning: 'work, job' }],
+      'A person ({亻|ninben|person}) standing next to a samurai ({士|shi|samurai}), ready to serve. Serving someone all day: that is a job.'),
+    kanji2('事', 'thing, matter', [{ kana: 'ごと', where: 'in {仕事|shigoto|work}' }, { kana: 'じ', where: 'in {事務所|jimusho|office} and {火事|kaji|fire}' }],
+      [{ written: '仕事', kana: 'しごと', meaning: 'work, job' }, { written: '事務所', kana: 'じむしょ', meaning: 'office' }, { written: '火事', kana: 'かじ', meaning: 'fire (a blaze)' }],
+      'A hand gripping a long stick that runs straight down through a mouth ({口|kuchi|mouth}) at the top. Holding the tools and talking about them: the matter at hand.'),
+    kanji2('社', 'company; shrine', [{ kana: 'しゃ', where: 'in {会社|kaisha|company}, {社長|shachō|company president} and {社会|shakai|society}' }],
+      [{ written: '会社', kana: 'かいしゃ', meaning: 'company; office' }, { written: '社長', kana: 'しゃちょう', meaning: 'company president' }, { written: '社会', kana: 'しゃかい', meaning: 'society' }],
+      'On the left, an altar; on the right, earth ({土|tsuchi|ground}). It was a shrine to the local earth god. Now it means a company, the modern place of worship.'),
+    kanji2('員', 'member, staff', [{ kana: 'いん', where: 'in {社員|shain|employee} and {店員|ten\'in|shop assistant}' }],
+      [{ written: '社員', kana: 'しゃいん', meaning: 'employee, staff member' }, { written: '店員', kana: 'てんいん', meaning: 'shop assistant' }, { written: '会社員', kana: 'かいしゃいん', meaning: 'office worker' }],
+      'A mouth ({口|kuchi|mouth}) on top of a shell ({貝|kai|shellfish}), the old money. One more mouth on the payroll: a member of staff.'),
+    kanji2('者', 'person (who does something)', [{ kana: 'しゃ', where: 'in {医者|isha|doctor}' }],
+      [{ written: '医者', kana: 'いしゃ', meaning: 'doctor' }],
+      'Earth ({土|tsuchi|ground}) with a slash through it, over the sun ({日|hi|sun}): someone out working the land from sunrise. Stick it after a skill and you get the person: a {医者|isha|doctor} is a "medicine person".'),
+    kanji2('業', 'business, industry', [{ kana: 'ぎょう', where: 'in {工業|kōgyō|manufacturing industry}, {産業|sangyō|industry} and {残業|zangyō|overtime}' }],
+      [{ written: '工業', kana: 'こうぎょう', meaning: 'manufacturing industry' }, { written: '産業', kana: 'さんぎょう', meaning: 'industry (in general)' }, { written: '残業', kana: 'ざんぎょう', meaning: 'overtime' }],
+      'A tall rack crowded with pegs and gear, standing on a wooden base ({木|ki|tree}). That much equipment means serious business. Possibly overtime.'),
+    kanji2('工', 'craft, construction', [{ kana: 'こう', where: 'in {工場|kōjō|factory}, {工業|kōgyō|manufacturing industry} and {工事|kōji|construction work}' }],
+      [{ written: '工場', kana: 'こうじょう', meaning: 'factory' }, { written: '工業', kana: 'こうぎょう', meaning: 'manufacturing industry' }, { written: '工事', kana: 'こうじ', meaning: 'construction work' }],
+      'A steel beam seen end on: flat on top, flat at the bottom, a post in between. Construction in three strokes.'),
+  ])
+
+const kanji3 = kanjiFor('i7-kj3')
+const kj3 = lesson('i7-kj3', 'kanji', 'Kanji: plans, prices and power',
+  'Seven kanji for measuring things: time, plans, goods, fees, eras and limits. And one for the muscle to get it all done. You know half the words already: {時計|tokei|clock}, {料理|ryōri|cooking}, {映画|eiga|movie}.',
+  [
+    kanji3('計', 'measure, plan', [{ kana: 'けい', where: 'in {時計|tokei|clock} and {計画|keikaku|plan}' }],
+      [{ written: '時計', kana: 'とけい', meaning: 'watch; clock' }, { written: '計画', kana: 'けいかく', meaning: 'plan (a project)' }],
+      'Words ({言|gen|say}) next to ten ({十|jū|ten}): counting out loud up to ten. Measuring. A clock measures time; a plan measures out the future.'),
+    kanji3('画', 'picture; plan', [{ kana: 'が', where: 'in {映画|eiga|movie} and {画家|gaka|painter}' }, { kana: 'かく', where: 'in {計画|keikaku|plan}' }],
+      [{ written: '映画', kana: 'えいが', meaning: 'movie' }, { written: '画家', kana: 'がか', meaning: 'painter (artist)' }, { written: '計画', kana: 'けいかく', meaning: 'plan (a project)' }],
+      'A rice field ({田|ta|rice field}) in a frame, with a line across the top: a landscape painting, ready to hang. A movie is pictures that move; a plan is a picture of the future.'),
+    kanji3('品', 'goods, article', [{ kana: 'しな', where: 'in {品物|shinamono|goods}' }, { kana: 'ひん', where: 'in {食料品|shokuryōhin|groceries}' }],
+      [{ written: '品物', kana: 'しなもの', meaning: 'goods, merchandise' }, { written: '食料品', kana: 'しょくりょうひん', meaning: 'groceries, food products' }],
+      'Three boxes ({口|kuchi|mouth}, three times) stacked on a shelf: goods for sale. Or three mouths, all checking the quality.'),
+    kanji3('料', 'fee; ingredients', [{ kana: 'りょう', where: 'in {料理|ryōri|cooking}, {料金|ryōkin|fee} and {給料|kyūryō|salary}' }],
+      [{ written: '料理', kana: 'りょうり', meaning: 'cooking; cuisine' }, { written: '料金', kana: 'りょうきん', meaning: 'fee, charge' }, { written: '給料', kana: 'きゅうりょう', meaning: 'salary, pay' }],
+      'Rice ({米|kome|rice}) on the left, a measuring ladle ({斗|to|ladle}) on the right. Measure the ingredients and you are cooking; measure the money and it is a fee.'),
+    kanji3('代', 'era; replace; charge', [{ kana: 'だい', where: 'in {時代|jidai|era} and {電気代|denkidai|electricity bill}' }],
+      [{ written: '時代', kana: 'じだい', meaning: 'era, period' }, { written: '電気代', kana: 'でんきだい', meaning: 'electricity bill' }],
+      'A person ({亻|ninben|person}) beside a stake in the ground: one guard takes over from the next. Generations replacing each other make an era. Each shift has to be paid for, hence the bill.'),
+    kanji3('以', 'from (a point)', [{ kana: 'い', where: 'in {以上|ijō|or more}, {以下|ika|or less} and {以外|igai|except}' }],
+      [{ written: '以上', kana: 'いじょう', meaning: '… or more, over' }, { written: '以下', kana: 'いか', meaning: '… or less, under' }, { written: '以外', kana: 'いがい', meaning: 'except, other than' }],
+      'A person ({人|hito|person}) on the right, a little hook and dot on the left: someone drawing a line in the sand. Everything is counted from that line: above it, below it, or outside it.'),
+    kanji3('力', 'power, strength', [{ kana: 'ちから', where: 'on its own: {力|chikara|strength}' }],
+      [{ written: '力', kana: 'ちから', meaning: 'strength, power' }],
+      'A flexed arm, or a plough biting into the soil. It looks like katakana カ, but this one is all muscle.'),
+  ])
+
+const kanji4 = kanjiFor('i7-kj4')
+const kj4 = lesson('i7-kj4', 'kanji', 'Kanji: drive, build, screen and sound',
+  'Seven kanji for moving, building and watching: the two halves of {運転|unten|driving}, the kanji in {建物|tatemono|building}, the two in {公園|kōen|park} and {田中さん|Tanaka-san|Mr./Ms. Tanaka}, and the ones behind movies and music.',
+  [
+    kanji4('運', 'carry; luck', [{ kana: 'うん', where: 'in {運転|unten|driving} and {運動|undō|exercise}' }, { kana: 'はこ', where: 'in {運ぶ|hakobu|carry}' }],
+      [{ written: '運転', kana: 'うんてん', meaning: 'driving' }, { written: '運動する', kana: 'うんどうする', meaning: 'exercise, work out' }, { written: '運ぶ', kana: 'はこぶ', meaning: 'carry, transport' }],
+      'An army ({軍|gun|army}) marching along a road ({辶|shinnyō|road}), carrying everything it owns. It also means luck, because a marching army needs plenty.'),
+    kanji4('転', 'turn, roll', [{ kana: 'てん', where: 'in {運転|unten|driving} and {運転手|untenshu|driver}' }],
+      [{ written: '運転', kana: 'うんてん', meaning: 'driving' }, { written: '運転手', kana: 'うんてんしゅ', meaning: 'driver (as a job)' }],
+      'A car ({車|kuruma|car}) on the left, and on the right two lines over a twist: wheels turning round and round. Carry ({運|un|carry}) plus turn: driving.'),
+    kanji4('建', 'build', [{ kana: 'た', where: 'in {建てる|tateru|build}' }, { kana: 'たて', where: 'in {建物|tatemono|building}' }],
+      [{ written: '建てる', kana: 'たてる', meaning: 'build' }, { written: '建物', kana: 'たてもの', meaning: 'building' }],
+      'A writing brush ({聿|fude|brush}) drawing up plans, set on a long stretched-out road. First the drawing, then the road, then the building.'),
+    kanji4('公', 'public', [{ kana: 'こう', where: 'in {公園|kōen|park}' }],
+      [{ written: '公園', kana: 'こうえん', meaning: 'park' }],
+      'Eight ({八|hachi|eight}) splitting open above a small private box (the katakana ム). What was private is opened up to everyone: public. A park is a public garden.'),
+    kanji4('田', 'rice field', [{ kana: 'た', where: 'in {田中さん|Tanaka-san|Mr./Ms. Tanaka}' }],
+      [{ written: '田中さん', kana: 'たなかさん', meaning: 'Mr./Ms. Tanaka' }],
+      'A rice field seen from above, cut into four paddies by little paths. {田中|Tanaka|Tanaka} means "in the middle of the rice fields", which tells you where his family started.'),
+    kanji4('映', 'reflect, project', [{ kana: 'えい', where: 'in {映画|eiga|movie}' }],
+      [{ written: '映画', kana: 'えいが', meaning: 'movie' }],
+      'The sun ({日|hi|sun}) next to the centre ({央|ō|centre}): light thrown onto the middle of a screen. Projecting. Add a picture ({画|ga|picture}) and you have a movie.'),
+    kanji4('音', 'sound', [{ kana: 'おと', where: 'on its own: {音|oto|sound}' }, { kana: 'おん', where: 'in {音楽|ongaku|music}' }],
+      [{ written: '音', kana: 'おと', meaning: 'sound, noise' }, { written: '音楽', kana: 'おんがく', meaning: 'music' }],
+      'Someone standing ({立|tatsu|stand}) over the sun ({日|hi|sun}), singing at sunrise. Sound. Make it fun ({楽|gaku|fun}) and it is music.'),
+  ])
+
 const thenNow = lesson('i7-then', 'grammar', 'Put it together: then and now',
   'Tanaka notices that Maria\'s Japanese has improved. Maria takes the compliment. Tanaka\'s English is a sore subject. Everything from this unit, with a Basic Unit 7 invitation at the end.',
   sentences('i7-then', [
@@ -220,7 +441,7 @@ export const INTER7: Unit = {
   jp: '可能と変化',
   romaji: 'kanō to henka',
   meaning: 'ability and change',
-  blurb: 'What you can do and how things change: skill words (swim, sing, play an instrument, drive), noun + が できます, the dictionary form + ことが できます, the potential form (る → られる, う-row → え-row + る, する → できる, くる → こられる) with が, "can\'t" with 〜ません, 〜に なります and 〜く なります (become), and six kanji: 歌 走 英 語 車 楽.',
-  lessons: [skills, dekiru, koto, ru, u, kanou, naru, kanjiLesson, thenNow],
+  blurb: 'What you can do and how things change: skill words (swim, sing, play an instrument, drive), noun + が できます, the dictionary form + ことが できます, the potential form (る → られる, う-row → え-row + る, する → できる, くる → こられる) with が, "can\'t" with 〜ません, 〜に なります and 〜く なります (become), words for work and society (people at work, the office, working verbs, phones and computers, buildings and industry, prices and amounts, news and media, society), and twenty-seven kanji: 歌 走 英 語 車 楽 仕 事 社 員 者 業 工 計 画 品 料 代 以 力 運 転 建 公 田 映 音.',
+  lessons: [skills, dekiru, koto, ru, u, kanou, naru, kanjiLesson, v1, v2, v3, v4, v5, v6, v7, v8, kj2, kj3, kj4, thenNow],
   test: { size: 20, pass: 0.8 },
 }

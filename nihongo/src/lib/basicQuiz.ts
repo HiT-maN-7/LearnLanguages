@@ -1,4 +1,4 @@
-import { acceptedTiles, BASIC_ITEMS, basicLesson, knownParticles, sentenceKana, tileText, type BasicItem, type KanjiItem, type KanjiWord, type Part, type Sentence, type Word } from '../data/basic'
+import { acceptedTiles, BASIC_ITEMS, basicLesson, itemAudio, knownParticles, sentenceKana, tileText, wordAudioKey, type BasicItem, type KanjiItem, type KanjiWord, type Part, type Sentence, type Word } from '../data/basic'
 import { shuffle } from './quiz'
 import { normalizeRomaji } from './romaji'
 import type { QuizMode } from './types'
@@ -169,7 +169,7 @@ export const basicPrompt = (q: BasicQuestion) => (q.mode === 'meaning' ? PROMPTS
 
 /** What the voice says for this question: the asked kanji word, or the item itself. */
 export function questionAudio(q: BasicQuestion): string {
-  if (q.word) return q.word.kana
+  if (q.word) return wordAudioKey(q.word.kana, q.word.written)
   const i = q.item
-  return i.type === 'word' ? i.kana : i.type === 'sentence' ? sentenceKana(i) : i.words[0].kana
+  return i.type === 'sentence' ? sentenceKana(i) : itemAudio(i)[0]
 }

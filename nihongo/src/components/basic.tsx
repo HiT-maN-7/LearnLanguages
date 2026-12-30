@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from 'react'
-import { partRomaji, sentenceKana, type BasicItem, type Sentence, type Word } from '../data/basic'
+import { partRomaji, sentenceKana, wordAudioKey, type BasicItem, type Sentence, type Word } from '../data/basic'
 import { JpText, Romaji } from './reading'
 import { Furigana, Jp, SpeakButton } from './ui'
 
@@ -49,7 +49,7 @@ export function WordLine({ w, speak = true }: { w: Word; speak?: boolean }) {
         <Romaji className="word-line-romaji">{w.romaji}</Romaji>
         <span className="muted">{w.meaning}</span>
       </span>
-      {speak && <SpeakButton text={w.kana} size="sm" showSlow label="Play word" />}
+      {speak && <SpeakButton text={wordAudioKey(w.kana, w.written)} size="sm" showSlow label="Play word" />}
     </div>
   )
 }
@@ -91,7 +91,7 @@ export function ItemDetail({ item, sentenceShown = false }: { item: BasicItem; s
           <Fragment key={w.written}>
             <span className="kanji-word" lang="ja"><Furigana kanji={w.written} reading={w.kana} /></span>
             <span className="muted small">{w.meaning}</span>
-            <SpeakButton text={w.kana} size="sm" label={`Play ${w.kana}`} />
+            <SpeakButton text={wordAudioKey(w.kana, w.written)} size="sm" label={`Play ${w.kana}`} />
           </Fragment>
         ))}
       </div>

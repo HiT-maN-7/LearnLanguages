@@ -117,11 +117,30 @@ export function acceptedTiles(s: Sentence): string[][] {
 
 // ---------- what to say and show for any basic item ----------
 
+/**
+ * Audio key for a word. Clips are keyed by kana, so a word that sounds like an earlier, different word
+ * (二本 after 日本, 箸 after 橋) gets its own key "にほん@二本", recorded from the kanji for the right pitch.
+ * The first word with a given kana keeps the plain kana key.
+ */
+const audioKeyBySpelling = (() => {
+  const first = new Map<string, string>()
+  const keys = new Map<string, string>()
+  for (const i of BASIC_ITEMS) {
+    if (i.type !== 'word') continue
+    const spell = i.written ?? i.kana
+    if (!first.has(i.kana)) first.set(i.kana, spell)
+    const k = `${i.kana}|${spell}`
+    if (!keys.has(k)) keys.set(k, spell !== first.get(i.kana) && /[一-龯]/.test(spell) ? `${i.kana}@${spell}` : i.kana)
+  }
+  return keys
+})()
+export const wordAudioKey = (kana: string, written?: string) => audioKeyBySpelling.get(`${kana}|${written ?? kana}`) ?? kana
+
 /** The audio key(s) an item plays. */
 export function itemAudio(i: BasicItem): string[] {
-  if (i.type === 'word') return [i.kana]
+  if (i.type === 'word') return [wordAudioKey(i.kana, i.written)]
   if (i.type === 'sentence') return [sentenceKana(i)]
-  return i.words.map(w => w.kana)
+  return i.words.map(w => wordAudioKey(w.kana, w.written))
 }
 
 /** Short Japanese label (lists, stats, missed-items grids). */

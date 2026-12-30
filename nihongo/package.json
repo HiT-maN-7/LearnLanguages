@@ -10,6 +10,8 @@
     "preview": "vite preview",
     "audio": "tsx scripts/audio.ts",
     "check": "tsx scripts/check.ts",
+    "test:e2e": "tsx tests/e2e/unit-e2e.mts",
+    "test:e2e:cleanup": "tsx tests/e2e/cleanup.mts",
     "setup": "npm install && node scripts/setup.mjs",
     "engines:install": "node scripts/engines.mjs"
   },
@@ -31,6 +33,7 @@
     "@types/react-dom": "^19.2.7",
     "@vitejs/plugin-react": "^6.1.1",
     "oxlint": "^1.81.0",
+    "playwright-core": "^1.66.1",
     "tsx": "^4.23.15",
     "typescript": "~6.0.2",
     "vite": "^8.3.0"

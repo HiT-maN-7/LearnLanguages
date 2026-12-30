@@ -15,5 +15,5 @@
     "noUnusedParameters": true,
     "erasableSyntaxOnly": true
   },
-  "include": ["scripts"]
+  "include": ["scripts", "tests"]
 }

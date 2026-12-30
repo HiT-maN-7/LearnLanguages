@@ -1,4 +1,4 @@
-import { audioFile, RECORDED_VOICES, type RecordedVoice } from './audioKeys'
+import { audioFile, RECORDED_VOICES, spokenText, type RecordedVoice } from './audioKeys'
 import { getSettings, type VoiceEngine } from './settings'
 
 /*
@@ -301,7 +301,7 @@ export async function speak(text: string, opts: { slow?: boolean; voice?: Record
 
   if (engine === 'aivis' || engine === 'voicevox') {
     try {
-      await speakEngine(engine, text, slow)
+      await speakEngine(engine, spokenText(text), slow)
       return
     } catch (e) {
       console.warn(`${ENGINES[engine].name} unavailable, falling back`, e)
@@ -314,5 +314,5 @@ export async function speak(text: string, opts: { slow?: boolean; voice?: Record
       console.warn('Recorded clip failed, falling back', e)
     }
   }
-  await speakBrowser(text, slow)
+  await speakBrowser(spokenText(text), slow)
 }

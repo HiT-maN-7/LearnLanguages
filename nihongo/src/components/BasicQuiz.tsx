@@ -73,7 +73,7 @@ export function BasicQuiz({ q, revealed, correct, chosen, font, onAnswer }: {
         return item.type === 'word' && <div className={item.cue ? 'romaji-quiz' : 'en-prompt'}>{item.cue ?? item.meaning}</div>
       case 'hear':
         return revealed
-          ? item.type === 'sentence' ? <SentenceView s={item} size="lg" /> : <Glyph text={audio} font={font} className="glyph-quiz-word" />
+          ? item.type === 'sentence' ? <SentenceView s={item} size="lg" /> : <Glyph text={item.type === 'word' ? item.kana : item.words[0].kana} font={font} className="glyph-quiz-word" />
           : <div className="listen-prompt"><SpeakButton text={audio} size="lg" label="Replay (R)" showSlow /></div>
       case 'reading':
         return <Glyph text={q.word!.written} font={font} className="glyph-quiz-word" />

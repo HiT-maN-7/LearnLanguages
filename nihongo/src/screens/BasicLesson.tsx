@@ -5,7 +5,7 @@ import { lenient } from '../data/basic/build'
 import { ReadingProvider, Romaji, RomajiToggle } from '../components/reading'
 import { TracePad } from '../components/TracePad'
 import { Furigana, Glyph, Segmented, Sensei, SpeakButton } from '../components/ui'
-import { basicItem, basicLesson, itemAudio, KIND_LABEL, LEVEL_NAME, sentenceKana, unitOf, type BasicItem, type BasicLesson, type KanjiItem, type Sentence, type Word } from '../data/basic'
+import { basicItem, basicLesson, itemAudio, KIND_LABEL, LEVEL_NAME, sentenceKana, unitOf, wordAudioKey, type BasicItem, type BasicLesson, type KanjiItem, type Sentence, type Word } from '../data/basic'
 import { api, useData } from '../lib/api'
 import type { RecordedVoice } from '../lib/audioKeys'
 import { say } from '../lib/sensei'
@@ -147,7 +147,7 @@ function WordCard({ w, font, setFont }: { w: Word; font: KanaFont; setFont: (f: 
           {otherReadings(w).length > 0 && <Romaji className="muted small">also read {otherReadings(w).join(', ')}</Romaji>}
           <span className="glyph-meaning">{w.meaning}</span>
         </div>
-        <Voices text={w.kana} />
+        <Voices text={wordAudioKey(w.kana, w.written)} />
         <Segmented label="Typeface" value={font} onChange={setFont} options={FONT_OPTIONS} />
       </div>
       <div className="card info-card">
@@ -230,7 +230,7 @@ function KanjiCard({ k, font, setFont }: { k: KanjiItem; font: KanaFont; setFont
               <li key={w.written}>
                 <span className="example-word"><Furigana kanji={w.written} reading={w.kana} /></span>
                 <span className="muted">{w.meaning}</span>
-                <SpeakButton text={w.kana} size="sm" showSlow label={`Play ${w.kana}`} />
+                <SpeakButton text={wordAudioKey(w.kana, w.written)} size="sm" showSlow label={`Play ${w.kana}`} />
               </li>
             ))}
           </ul>

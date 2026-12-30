@@ -9,6 +9,8 @@ export type WordGroup = 'greeting' | 'person' | 'number' | 'country' | 'answer' 
   // Intermediate
   | 'dictform' | 'naiform' | 'taform' | 'casual' | 'expression' | 'adverb' | 'noun' | 'nature' | 'body' | 'transport'
   | 'potential' | 'giving' | 'rule' | 'compare' | 'opinion' | 'event'
+  // N4 vocabulary top-up
+  | 'color' | 'health' | 'work' | 'study' | 'town' | 'calendar' | 'tech' | 'clothes'
 
 export interface Word {
   /** "w:watashi". Romaji-based so homophones (さん "Mr." / さん "three") get separate cards. */

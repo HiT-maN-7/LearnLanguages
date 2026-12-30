@@ -76,8 +76,12 @@ for (const l of BASIC_LESSONS) {
 // word card is normally written with kanji.
 const KANJI_RE = /[一-龯々]/
 const wordWritten = new Map<string, string>()
-// Homophones whose kanji belongs to a different word: した "did" is not 下 "under".
-const HOMOPHONE_KANA = new Set(['した'])
+// Homophones whose kanji belongs to a different word: した "did" is not 下 "under", きる "cut" (切る) is not "wear" (着る).
+// Any kana with two different kanji cards is skipped too (see below).
+const HOMOPHONE_KANA = new Set(['した', 'きる'])
+const writtenByKana = new Map<string, Set<string>>()
+for (const i of BASIC_ITEMS) if (i.type === 'word' && i.written) writtenByKana.set(i.kana, new Set([...(writtenByKana.get(i.kana) ?? []), i.written]))
+for (const [kana, ws] of writtenByKana) if (ws.size > 1) HOMOPHONE_KANA.add(kana)
 for (const i of BASIC_ITEMS) {
   if (i.type === 'word' && i.written && KANJI_RE.test(i.written) && !KANA_PREFERRED.has(i.written) && !HOMOPHONE_KANA.has(i.kana)) wordWritten.set(i.kana, i.written)
 }
